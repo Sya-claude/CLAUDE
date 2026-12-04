@@ -66,7 +66,7 @@ ev("chip", 196.1, 198.9, x=1650, y=430, text="We've got you covered!", icon="che
 # 5. HOW IT WORKS (screenshots on the right, person on the left) -----------------
 ev("title", 217.6, 222.9, x=330, y=285, text="HOW IT WORKS", small=True)
 ev("step", 223.13, 232.2, y=268, n=1, caption="WhatsApp us")
-ev("step", 232.29, 238.5, y=268, n=1, caption="Number + telco + amount", swap=True)
+ev("step", 232.29, 238.5, y=268, n=1, caption="No. + telco + amount", swap=True)
 ev("step", 238.57, 243.7, y=268, n=1, caption="Bills: send bill details", swap=True)
 ev("step", 243.87, 250.0, y=268, n=2, caption="Confirm & pay")
 ev("step", 250.17, 264.8, y=268, n=3, caption="We process it")
@@ -80,11 +80,9 @@ ev("word", 276.27, 278.2, x=1630, y=530, text="HASSLE-FREE", size=64)
 ev("price", 289.49, 294.9, x=290, y=360, top="Top-up from", big="RM5")
 ev("price", 292.45, 294.9, x=290, y=620, top="Bills from", big="RM10")
 ev("headline", 295.3, 298.2, x=290, y=470, lines=["BUT", "WAIT!"], size=120, anim="slam", color="pink")
-# promo poster (baked in, right) shows the offers -> highlight them + small stamps in the free strip
+# promo poster (baked in, right) shows the offers -> highlight them (no room for stamps inside YouTube safe area)
 ev("highlight", 299.63, 303.2, box=(1108, 566, 1384, 650))   # RM1.00 OFF
-ev("stamp", 299.63, 309.4, x=1790, y=520, text="RM1", sub="OFF top-up", rot=-8, small=True)
 ev("highlight", 303.31, 307.4, box=(1380, 566, 1650, 650))   # RM3.00 OFF
-ev("stamp", 303.31, 309.4, x=1790, y=760, text="RM3", sub="OFF bills", rot=6, small=True)
 ev("highlight", 307.55, 310.6, box=(1120, 200, 1460, 425))   # PROMO DISEMBER + dates
 ev("headline", 314.97, 319.6, x=300, y=330, lines=["HURRY UP!"], size=72, anim="pop", color="red", pulse=True)
 ev("calendar", 319.89, 327.6, x=300, y=390, text="1 - 12 DEC 2026")

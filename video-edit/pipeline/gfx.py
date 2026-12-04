@@ -353,6 +353,17 @@ def anim(kind, t, d):
 
 
 _lut_cache = {}
+SAFE = (96, 54, 1824, 1026)   # YouTube title-safe area (5% margins) in design px
+
+
+def safe_xy(img, x, y):
+    """Shift a sprite's resting centre so its box (minus drop-shadow padding) stays inside SAFE."""
+    pad = 10 + 1 / S
+    w, h = img.width / S - 2 * pad, img.height / S - 2 * pad
+    x0, y0, x1, y1 = SAFE
+    x = min(max(x, x0 + w / 2), x1 - w / 2) if w < x1 - x0 else (x0 + x1) / 2
+    y = min(max(y, y0 + h / 2), y1 - h / 2) if h < y1 - y0 else (y0 + y1) / 2
+    return x, y
 
 
 def place(cv, img, cx, cy, s=1.0, a=1.0, rot=0.0):
@@ -459,6 +470,7 @@ def endcard(cv, t):
             continue
         if img is None:
             img = _wa_pill()
+        x, y = safe_xy(img, x, y)
         place(cv, img, x + dx, y, s, a)
     for t0, img, x, y, kind in [(0.25, title("PROMO 1 - 12 DEC 2026", small=True), 1500, 330, "slide_r"),
                                 (0.45, chip("Facebook @bunbeedotco", "heart", 36), 1500, 460, "slide_r"),
@@ -466,6 +478,7 @@ def endcard(cv, t):
         if t < t0:
             continue
         s, a, dx, dy, _ = anim(kind, t - t0, 99)
+        x, y = safe_xy(img, x, y)
         if kind == "pop" and t - t0 > 0.6:
             s *= 1 + 0.04 * math.sin((t - t0) * 2 * math.pi * 1.2)
         place(cv, img, x + dx, y, s, a)
@@ -562,7 +575,7 @@ class Ev:
             if e.get("pulse"):
                 s *= 1 + 0.05 * math.sin(t * 2 * math.pi * 2)
             if k == "step":                      # left-anchored; caption swaps cross-fade quickly
-                x = 40 + self.sprite.width / S / 2
+                x = SAFE[0] - 10 + self.sprite.width / S / 2
                 if e.get("swap"):                # caption change: plain quick fade-in, no pop
                     s, a = 1.0, min(1.0, t / 0.12)
                 nxt = [o for o in events.E if o["kind"] == "step" and o.get("swap") and abs(o["t0"] - e["t1"]) < 0.3]
@@ -571,6 +584,7 @@ class Ev:
                     a = min(a, 1.0) if d - t > 0.1 else min(a, (d - t) / 0.1)
             if k == "data_popup" and t < 0.6:
                 dx += math.sin(t * 70) * 16 * (1 - t / 0.6)
+            x, y = safe_xy(self.sprite, x, y)
             place(cv, self.sprite, x + dx, y + dy, s, a, rot)
             return
         if k == "caption_sw":
@@ -590,7 +604,9 @@ class Ev:
                "proc": lambda: proc(t, T >= to_new(e["done_at"]))}
         if k in dyn:
             s, a, *_ = anim("pop", t, d)
-            place(cv, dyn[k](), x, y, s, a)
+            img = dyn[k]()
+            x, y = safe_xy(img, x, y)
+            place(cv, img, x, y, s, a)
         elif k == "highlight":
             x0, y0, x1, y1 = e["box"]
             a = min(1, t / 0.15, (d - t) / 0.2)
@@ -599,7 +615,7 @@ class Ev:
             ov = canvas(W, H) if False else None
             d2 = ImageDraw.Draw(cv)
             d2.rounded_rectangle(((x0 - pad) * S, (y0 - pad) * S, (x1 + pad) * S, (y1 + pad) * S), radius=18 * S,
-                                 outline=(255, 200, 61, int(255 * a)), width=max(2, int(7 * S)))
+                                 outline=(226, 30, 100, int(255 * a)), width=max(3, int(9 * S)))
         elif k == "hearts":
             hearts(cv, t, d)
         elif k == "endcard":
@@ -625,10 +641,10 @@ def frame(T, evs, subs):
             if a <= T < b:
                 img = sub_sprite(c)
                 al = min(1, (T - a) / 0.08, (b - T) / 0.08)
-                place(cv, img, 960, 1012, 1, al)
+                place(cv, img, 960, SAFE[3] - 8 - img.height / S / 2, 1, al)
                 break
     if DRAFT:
-        place(cv, watermark(), 1920 - 150, 1080 - 40, 1, 1)
+        place(cv, watermark(), 1920 - 150, 30, 1, 1)
     return cv
 
 
