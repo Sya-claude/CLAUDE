@@ -21,12 +21,15 @@ bila video sampai, saya transcribe dulu, kemudian ikat setiap animasi/SFX pada p
 Peraturan: logo dipotong terus dari screenshot (tiada lukis semula, tiada tukar warna, tiada regang). Tiada harga, nilai reload,
 promo atau nama app yang tak ada dalam screenshot. Status bar (18:57, bateri 30%, "1 device") dibuang atau diganti status bar bersih.
 
-**Perlu keputusan anda:**
-1. Logo Celcom dan Digi dalam screenshot ialah logo lama (sekarang CelcomDigi). Brief kata kekalkan seperti asal, jadi saya kekalkan. Betul?
-2. Logo telco adalah tanda dagangan pihak lain. Pastikan anda (atau app ni) dibenarkan guna logo tu dalam iklan.
-3. Nama app/jenama tak nampak dalam screenshot. Nak letak nama/logo app di end card? Kalau ya, bagi fail logo.
-4. Resolusi logo dalam screenshot rendah (kotak ~230 px). Bila dibesarkan jadi panel 3D, logo akan kabur. Kalau ada fail logo asal (PNG/SVG), lebih baik.
-5. Telco mana nak jadi "hero" yang dipilih dalam shot 6? Kalau tak nak berat sebelah, boleh guna kursor generik tanpa pilih satu.
+**Keputusan (dah dijawab):**
+1. Logo lama Celcom dan Digi: **kekal macam dalam screenshot.**
+2. Kebenaran guna logo telco: **ada.**
+3. Nama/logo app di end card: **tak perlu.** Video habis pada CTA "Reload Now".
+4. Logo HD: **dah buat.** 11 logo dipotong dari screenshot dan di-upscale 4× (EDSR), lebih kurang 900 px setiap satu.
+   Fail: `assets/logos_hd/`. Bandingan zoom (kiri = besar biasa, kanan = HD): `assets/compare_zoom.png`.
+   Bentuk dan warna tak berubah. Logo yang memang kabur dalam screenshot (Yes, tulisan kecil "back to basics" redONE,
+   "MOBILE PREPAID" Tune Talk) jadi lebih tajam tapi masih lembut sedikit. Elakkan zoom logo-logo ni lebih dari ~600 px tinggi.
+5. Telco untuk shot 6: **U Mobile.**
 
 ---
 
@@ -48,8 +51,8 @@ promo atau nama app yang tak ada dalam screenshot. Status bar (18:57, bateri 30%
 | 3 | 0:04–0:07 | 11 logo terangkat keluar dari grid | Setiap kotak naik ikut susunan grid (stagger 0.08s), jadi panel kaca 3D terapung di depan telefon, bayang lembut | whoosh lembut + chime naik bertingkat |
 | 4 | 0:07–0:09 | Panel tersusun jadi lengkung (arc) depan penonton | Parallax kedalaman, panel berpusing sikit ikut kamera | Muzik masuk beat |
 | 5 | 0:09–0:11 | Tangan **swipe** panel ke kiri | Panel bergerak dengan inersia, ikon gesture (2 jari) pudar masuk/keluar | swish |
-| 6 | 0:11–0:13 | Tangan **pinch-out** satu panel (telco mana? anda pilih, lihat soalan 5) | Panel dibesarkan ke tengah, panel lain kabur ke belakang (depth of field) | "pop" lembut |
-| 7 | 0:13–0:15 | Dari panel terpilih, 4 panel kecil keluar: **E-Reload · Pin-Reload · Internet · International Reload** | Garis cahaya nipis **menyambung** panel telco ke 4 pilihan servis | 4 tik berturut-turut |
+| 6 | 0:11–0:13 | Tangan **pinch-out** panel **U Mobile** | Panel dibesarkan ke tengah, panel lain kabur ke belakang (depth of field) | "pop" lembut |
+| 7 | 0:13–0:15 | Dari panel U Mobile, 4 panel kecil keluar: **E-Reload · Pin-Reload · Internet · International Reload** | Garis cahaya oren nipis (warna U Mobile) **menyambung** panel U Mobile ke 4 pilihan servis | 4 tik berturut-turut |
 | 8 | 0:15–0:17 | Tajuk muncul | "**Your Network. Your Reload. Your Choice.**" tiga baris, setiap baris masuk ikut beat (fade + naik 20 px) | 3 hit lembut ikut beat |
 | 9 | 0:17–0:20 | Semua panel kembali masuk ke telefon, skrin tunjuk butang **Continue** | Butang jadi CTA besar "**Reload Now**", denyut cahaya sekali | Riser pendek → "ding" sahkan, muzik resolve |
 
