@@ -1,0 +1,239 @@
+1
+00:00:00,000 --> 00:00:04,380
+Finally, I have some time to complete my assignment.
+
+2
+00:00:04,680 --> 00:00:07,800
+Hopefully, I can finish everything tonight.
+
+3
+00:00:08,380 --> 00:00:11,380
+Wait, why is my internet so slow?
+
+4
+00:00:12,280 --> 00:00:15,340
+Come on, please work!
+
+5
+00:00:16,140 --> 00:00:18,300
+Seriously? Still loading?
+
+6
+00:00:19,980 --> 00:00:27,640
+Oh my god, I have been waiting for so long, but nothing is happening.
+
+7
+00:00:28,900 --> 00:00:33,700
+Oh no, I think I have run out of mobile data.
+
+8
+00:00:35,420 --> 00:00:40,320
+Why does this always happen when I have so many things to do?
+
+9
+00:00:40,920 --> 00:00:50,440
+I have assignments to submit, messages to reply to, and I just remembered that I haven't paid my electric bill either.
+
+10
+00:00:50,920 --> 00:00:55,780
+I don't want to go out just to purchase a top-up or pay my bills.
+
+11
+00:00:56,740 --> 00:01:02,680
+Is there a simpler and more convenient way to do everything?
+
+12
+00:01:05,980 --> 00:01:12,540
+Hello everyone, my name is Siti Nursyahirah and I am the founder of Bunbee.co Click & Pay.
+
+13
+00:01:13,100 --> 00:01:18,100
+We are an online business that provides mobile top-ups and bill payments service.
+
+14
+00:01:18,380 --> 00:01:24,620
+Our goal is to make everyday payments easier, more convenient, and affordable for everyone,
+
+15
+00:01:25,180 --> 00:01:28,460
+especially students and busy individuals.
+
+16
+00:01:40,460 --> 00:01:45,140
+Life can get pretty busy especially when you are a student.
+
+17
+00:01:46,060 --> 00:01:51,360
+Between attending classes, completing assignments, and managing daily expenses,
+
+18
+00:01:51,360 --> 00:01:57,800
+even simple tasks like buying mobile top-ups or paying bills can become stressful.
+
+19
+00:01:59,720 --> 00:02:04,460
+Imagine being able to manage these payments without leaving your home.
+
+20
+00:02:05,420 --> 00:02:09,840
+No traveling, no waiting in long queues, and no need to carry cash.
+
+21
+00:02:11,260 --> 00:02:15,940
+All you need is your smartphone and a simple WhatsApp message.
+
+22
+00:02:15,940 --> 00:02:22,640
+At Bunbee.co Click & Pay, we believe that every customer deserves a friendly service,
+
+23
+00:02:23,180 --> 00:02:26,780
+transparent pricing, and a convenient payment experience.
+
+24
+00:02:27,580 --> 00:02:32,120
+Because we understand that your time and money are very valuable.
+
+25
+00:02:32,620 --> 00:02:35,080
+So what service do we offer?
+
+26
+00:02:35,800 --> 00:02:43,140
+At Bunbee.co Click & Pay, you can purchase mobile top-ups starting from as low as RM5.
+
+27
+00:02:44,100 --> 00:02:48,760
+We support various telecommunications providers including
+
+28
+00:02:48,760 --> 00:02:58,080
+Celcom, Digi, U Mobile, Tune Talk, Unifi and Yes.
+
+29
+00:03:00,140 --> 00:03:06,620
+Beside mobile top-ups, we also offer bill payment service including TNB electricity bills
+
+30
+00:03:06,620 --> 00:03:11,460
+and Indah Water bills with a minimum payment of only RM10.
+
+31
+00:03:12,910 --> 00:03:17,870
+And when it comes to payment, we have got you covered.
+
+32
+00:03:18,650 --> 00:03:24,670
+We accept DuitNow QR, MAE and various e-wallets including Touch 'n Go
+
+33
+00:03:24,950 --> 00:03:29,390
+eWallet, Setel, GrabPay, ShopeePay, and Boost.
+
+34
+00:03:30,590 --> 00:03:35,330
+Simply choose the payment method that works best for you.
+
+35
+00:03:37,370 --> 00:03:42,570
+Now, let me show you how easy it is to use our service.
+
+36
+00:03:43,130 --> 00:03:49,290
+First, contact us through WhatsApp and tell us which service you need.
+
+37
+00:03:50,470 --> 00:03:54,010
+For mobile top-ups, simply provide your mobile number,
+
+38
+00:03:54,490 --> 00:03:57,450
+telecommunications provider, and preferred top-up amount.
+
+39
+00:03:58,570 --> 00:04:02,250
+For bill payment, just provide your bill details.
+
+40
+00:04:02,890 --> 00:04:09,430
+Next, confirm your order and make your payment using your preferred payment method.
+
+41
+00:04:09,790 --> 00:04:13,730
+Once we receive your payment, we will process your transaction.
+
+42
+00:04:15,150 --> 00:04:19,690
+We will carefully check your details before completing the transaction
+
+43
+00:04:19,690 --> 00:04:23,930
+to ensure that your payment is processed correctly.
+
+44
+00:04:24,970 --> 00:04:30,970
+Once your transaction is successful, we will send you a confirmation receipt through WhatsApp.
+
+45
+00:04:32,250 --> 00:04:37,150
+And that's it, simple, convenient, and hassle-free.
+
+46
+00:04:38,470 --> 00:04:45,030
+Alright guys, looking for affordable mobile top-ups and convenient bill payment service?
+
+47
+00:04:45,610 --> 00:04:50,370
+At Bunbee.co Click & Pay, mobile top-ups start from only RM5
+
+48
+00:04:50,370 --> 00:04:53,690
+and bill payment from RM10.
+
+49
+00:04:55,110 --> 00:04:57,930
+But wait, we have something for you.
+
+50
+00:04:58,870 --> 00:05:05,750
+Enjoy RM1 off your mobile top-up and RM3 off your bill payment
+
+51
+00:05:05,750 --> 00:05:08,870
+with our special December promotion.
+
+52
+00:05:09,970 --> 00:05:13,530
+Why pay more when you can save with Bunbee.co?
+
+53
+00:05:14,590 --> 00:05:20,230
+But hurry up, this promotion is only available for a limited time from 1st
+
+54
+00:05:21,110 --> 00:05:24,650
+to the 12th of December 2026.
+
+55
+00:05:25,770 --> 00:05:28,490
+Do not miss this opportunity.
+
+56
+00:05:29,150 --> 00:05:32,470
+Contact us through WhatsApp and enjoy your saving today.
+
+57
+00:05:34,190 --> 00:05:36,570
+Terms and conditions apply.
+
+58
+00:05:39,130 --> 00:05:42,210
+Your trust and satisfaction mean everything to us.
+
+59
+00:05:42,930 --> 00:05:48,130
+Every successful transaction motivates us to serve you better.
+
+60
+00:05:48,130 --> 00:05:52,290
+Thank you for trusting and supporting our small business.
