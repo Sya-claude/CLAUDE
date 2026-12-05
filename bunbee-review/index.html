@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bunbee.co Draft Preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* VOICE work: a client review screen for a video draft
+   IDEA an edit-suite review monitor: the player, chapter markers on a timeline, a checklist beside it
+   PICTURE the draft itself playing large, with a chapter strip under it
+   COLOUR fixed night palette from the brand: honey dark ground, Bunbee yellow, pink accent
+   TYPE Poppins + Inter
+   LAYOUT laptop: player left, checklist right; phone: stacked */
+:root{color-scheme:dark;--bg:#17130c;--panel:#221b10;--line:#3a2f19;--ink:#f6efdd;--mute:#b9ad8f;--yel:#ffd23f;--pink:#ec4a8b;--L:#ffd23f;--C:#ec4a8b;--R:#5fc3e4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(28px,4vw,44px);font-weight:800;color:var(--yel);text-wrap:balance}
+h2{font-size:clamp(21px,2.4vw,28px);font-weight:700;margin-bottom:12px}
+h3{font-size:17px;font-weight:700;color:var(--yel);margin-bottom:4px}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);max-width:75ch;margin:10px 0 0}
+.top{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
+video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;border:1px solid var(--line);display:block}
+.parts{display:flex;gap:8px;margin:12px 0 8px;flex-wrap:wrap}
+.parts button,.chap button{font:600 14px Poppins,sans-serif;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px;min-height:40px;cursor:pointer}
+.parts button[aria-pressed=true]{background:var(--yel);color:#17130c;border-color:var(--yel)}
+.chap{display:flex;gap:2px;margin-top:6px}
+.chap button{border-radius:6px;padding:6px 4px;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-height:38px;color:#17130c}
+.chap button:focus-visible,.parts button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.now{font-size:14px;color:var(--mute);margin-top:8px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.facts div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.facts b{display:block;font:700 22px Poppins,sans-serif;color:var(--yel);white-space:nowrap}
+.facts span{font-size:13px;color:var(--mute)}
+.note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--pink);border-radius:10px;padding:12px 14px;margin-top:12px;font-size:15px;color:var(--mute)}
+.note b{color:var(--ink)}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.ck{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.ck ul{margin:6px 0 0;padding-left:18px;color:var(--mute);font-size:15px}
+.ck li{margin-bottom:4px}
+.ck b{color:var(--ink)}
+a.tc,button.tc{font:600 14px Poppins,sans-serif;color:var(--yel);background:none;border:0;padding:0;cursor:pointer;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 14px Poppins,sans-serif;color:var(--mute)}
+td.t{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pos{display:inline-block;font:600 13px Poppins,sans-serif;border-radius:999px;padding:2px 10px;color:#17130c;background:var(--c);white-space:nowrap}
+summary{cursor:pointer;font:700 20px Poppins,sans-serif;padding:8px 0}
+tr.on td{background:#2e2410}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.chap button{font-size:0}.chap button::after{content:attr(data-n);font-size:12px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Bunbee.co Click &amp; Pay: draf preview untuk semakan</h1>
+  <p class="lede">Draf penuh 5:27, 16:9. Video dipecah kepada tiga bahagian supaya halaman ini boleh memuatkannya (720p untuk semakan; render final 1080p). Klik bab di bawah pemain untuk melompat terus ke babak. Render final hanya dibuat selepas anda luluskan.</p>
+  <div class="top">
+   <div>
+    <video id="v" controls playsinline preload="metadata"></video>
+    <div class="parts" id="parts"></div>
+    <div class="chap" id="chap" aria-label="Bab"></div>
+    <div class="now" id="now">Masa dalam video penuh: 0:00</div>
+   </div>
+   <div>
+    <div class="facts">
+     <div><b>5:54 → 5:27</b><span>tempoh asal → draf</span></div>
+     <div><b>65 potongan</b><span>jeda dipendekkan</span></div>
+     <div><b>−14.0 LUFS</b><span>loudness bersepadu</span></div>
+     <div><b>−1.2 dBTP</b><span>true peak (had −1)</span></div>
+    </div>
+    <div class="note"><b>BGM dan SFX dalam draf ini saya hasilkan sendiri</b> (lo-fi untuk skit, ukulele/pop ceria untuk pitch, pad lembut untuk penutup), jadi bebas isu hak cipta di YouTube. Jika anda mahu lagu tertentu, contohnya dari YouTube Audio Library, beri nama lagunya dan saya tukar sebelum render final.</div>
+    <div class="note"><b>Had footage asal:</b> stiker hati mutiara di tangan presenter tertanam dalam video asal dan tidak dapat dibuang. Logo lama di bucu, kad lama, emoji dan lower third lama sudah dibuang dengan crop atau ditutup.</div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Apa yang perlu disemak</h2>
+  <div class="checks">
+   <div class="ck"><h3>Susunan kiri / tengah / kanan</h3><ul id="layout"></ul></div>
+   <div class="ck"><h3>Potongan</h3><ul>
+    <li>Semua jeda panjang dipendekkan kepada ~0.4 s (skit ~0.7 s supaya lakonan masih bernafas).</li>
+    <li>Jeda selepas <i>"…do everything?"</i> dikekalkan 1.2 s untuk punchline <button class="tc" data-t="59.2">0:59</button>.</li>
+    <li>Tagline logo disebut sekali sahaja, logo reveal 5.5 s <button class="tc" data-t="84.8">1:24</button>.</li>
+    <li>Transisi glitch asal sebelum promo diganti dengan frame beku pendek <button class="tc" data-t="249.5">4:09</button>.</li>
+   </ul></div>
+   <div class="ck"><h3>Zoom</h3><ul>
+    <li>Punch-in 125% pada <i>"Oh my god"</i> <button class="tc" data-t="18.6">0:18</button>, 130% pada <i>"run out of mobile data"</i> <button class="tc" data-t="29.5">0:29</button>.</li>
+    <li>Push-in perlahan pada soalan <i>"simpler way?"</i> <button class="tc" data-t="53.5">0:53</button>.</li>
+    <li>Setiap jump cut presenter bertukar antara 100% dan 107% supaya potongan tidak nampak melompat.</li>
+    <li>Punch pantas pada <i>"But wait"</i> <button class="tc" data-t="267.8">4:27</button>.</li>
+   </ul></div>
+   <div class="ck"><h3>Grafik</h3><ul>
+    <li>Spinner + "Loading…" <button class="tc" data-t="9">0:09</button>, pop-up "0 MB Left" <button class="tc" data-t="29">0:29</button>, checklist <button class="tc" data-t="38.5">0:38</button>.</li>
+    <li>Lower third founder <button class="tc" data-t="63.2">1:03</button>.</li>
+    <li>Kad RM5 + logo telco ikut sebutan <button class="tc" data-t="149.5">2:29</button>, kad RM10 <button class="tc" data-t="165">2:45</button>, logo e-wallet + MAE <button class="tc" data-t="179.5">2:59</button>.</li>
+    <li>Bar 4 langkah + highlight screenshot <button class="tc" data-t="200.8">3:20</button>.</li>
+    <li>RM1 OFF / RM3 OFF <button class="tc" data-t="271">4:31</button>, tarikh + "First 10 customers only" + "Service charge RM0.00" <button class="tc" data-t="291.5">4:51</button>.</li>
+    <li>Kad QR penutup 5 s <button class="tc" data-t="321.9">5:21</button>. QR sama seperti video asal (wa.me Bunbee).</li>
+   </ul></div>
+   <div class="ck"><h3>Sari kata</h3><ul>
+    <li>English, burn-in, putih atas latar gelap 60%, maksimum dua baris, 90 cue.</li>
+    <li>Nama, harga dan promo ikut sebutan: Siti Nursyahirah, RM5, RM10, RM1 off, RM3 off, 1–12 December 2026.</li>
+    <li>Tiga tempat saya kurang pasti dengar: <i>"attending classes, completing assignments"</i>, <i>"time and money are very valuable"</i>, <i>"simple, convenient and hassle-free"</i>.</li>
+   </ul></div>
+   <div class="ck"><h3>Audio</h3><ul>
+    <li>Dialog diratakan (dynamic normalize + compressor) supaya kuat-perlahan presenter sekata.</li>
+    <li>BGM diduck automatik bila presenter bercakap, naik semula di jeda dan logo.</li>
+    <li>SFX: glitch + BGM tersekat semasa loading, notifikasi pada "0 MB", whoosh ke founder, chime pada logo dan harga, ka-ching pada resit, riser + stop pada "But wait", detik jam pada tarikh promo.</li>
+   </ul></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <details>
+   <summary>Transkrip bertanda masa (draf baharu)</summary>
+   <div class="scroll"><table><thead><tr><th>Masa</th><th>Sari kata</th></tr></thead><tbody id="tx"></tbody></table></div>
+  </details>
+ </div>
+</section>
+
+<script>
+{
+const PARTS=[{f:'part1.mp4',a:0,b:89.93,n:'Bahagian 1 · 0:00–1:29'},{f:'part2.mp4',a:89.93,b:195.83,n:'Bahagian 2 · 1:29–3:15'},{f:'part3.mp4',a:195.83,b:326.87,n:'Bahagian 3 · 3:15–5:27'}];
+const POSC={L:'var(--L)',C:'var(--C)',R:'var(--R)'};
+const CH=[['Skit: internet perlahan',0,'C'],['Skit: 0 MB',16.71,'L'],['Skit: tertangguh',34.08,'L'],['Founder',61.59,'C'],['Logo',84.83,'C'],['Masalah → penyelesaian',89.93,'R'],['Servis & harga',139.88,'L'],['Cara guna',195.83,'L'],['Promo',250.7,'C'],['Penutup',308.52,'R'],['Kad QR',321.87,'C']];
+const TOT=326.87;
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const v=document.getElementById('v');
+let cur=-1,pending=null;
+function load(i,t){
+  if(i!==cur){cur=i;v.src=PARTS[i].f;pending=t;document.querySelectorAll('#parts button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));}
+  else{v.currentTime=t;}
+}
+v.addEventListener('loadedmetadata',()=>{if(pending!=null){v.currentTime=pending;pending=null;}});
+function seek(T,play){
+  const i=PARTS.findIndex(p=>T<p.b);const k=i<0?2:i;
+  load(k,Math.max(0,T-PARTS[k].a));
+  if(play){const p=v.play();if(p)p.catch(()=>{});}
+}
+document.getElementById('parts').innerHTML=PARTS.map((p,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${p.n}</button>`).join('');
+document.getElementById('parts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)seek(PARTS[+b.dataset.i].a+0.01,false)});
+const ends=CH.map((c,i)=>i<CH.length-1?CH[i+1][1]:TOT);
+document.getElementById('chap').innerHTML=CH.map((c,i)=>`<button type="button" data-t="${c[1]}" data-n="${i+1}" style="flex:${ends[i]-c[1]};background:${POSC[c[2]]}" title="${c[0]} (${fmt(c[1])})">${i+1}. ${c[0]}</button>`).join('');
+document.getElementById('chap').addEventListener('click',e=>{const b=e.target.closest('button');if(b)seek(+b.dataset.t+0.01,true)});
+document.addEventListener('click',e=>{const b=e.target.closest('button.tc');if(b){seek(+b.dataset.t,true);v.scrollIntoView({behavior:'smooth',block:'center'});}});
+const LAY=[['Tengah','C','Pembukaan skit; soalan "simpler way?"; intro founder; logo; "How it works"; promo "Hi guys"; penutup.'],['Kiri','L','Skit 0 MB dan checklist; kad RM5 + telco; cara guna (screenshot di kanan); kad promo RM1/RM3 dan tarikh.'],['Kanan','R','Misi bisnes; kehidupan pelajar; nilai servis; kad RM10; testimoni (screenshot di kiri).']];
+document.getElementById('layout').innerHTML=LAY.map(l=>`<li><span class="pos" style="--c:${POSC[l[1]]}">${l[0]}</span> ${l[2]}</li>`).join('');
+fetch('data.json').then(r=>r.json()).then(d=>{
+  const tb=document.getElementById('tx');
+  tb.innerHTML='';
+  d.cues.forEach(c=>{const tr=document.createElement('tr');const a=document.createElement('td');a.className='t';const b=document.createElement('button');b.className='tc';b.dataset.t=c[0];b.textContent=fmt(c[0]);a.appendChild(b);const t=document.createElement('td');t.textContent=c[2];tr.append(a,t);tb.appendChild(tr);});
+  window._cues=d.cues;
+}).catch(()=>{});
+v.addEventListener('timeupdate',()=>{
+  if(cur<0)return;const T=PARTS[cur].a+v.currentTime;
+  document.getElementById('now').textContent='Masa dalam video penuh: '+fmt(T);
+  if(window._cues){const rows=document.querySelectorAll('#tx tr');window._cues.forEach((c,i)=>rows[i]&&rows[i].classList.toggle('on',T>=c[0]&&T<c[1]));}
+});
+load(0,0);
+}
+</script>
+</body>
+</html>
