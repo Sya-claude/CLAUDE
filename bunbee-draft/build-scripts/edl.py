@@ -2,9 +2,10 @@ import json
 S='/tmp/claude-0/s/317227149756/scratchpad/build'
 sil=[tuple(map(float,l.split())) for l in open(f'{S}/sil.txt')]
 DUR=353.87
-remove=[(88.55,93.37),(276.80,277.72),(352.6,DUR)]
+remove=[(88.55,93.37),(276.80,277.72)]
 special={62.67:1.2,336.36:0.9,98.33:0.6}
 for s,e in sil:
+    if s>352.2: continue   # keep the tail after the last line (social list)
     L=e-s
     C=0.7 if s<64 else 0.38
     for k,v in special.items():

@@ -126,6 +126,46 @@ def lower_third():
     d.text((36, 176), 'Founder, Bunbee.co Click & Pay', font=FONT(700, 42), fill=WHITE, anchor='lm')
     return shadowed(im)
 
+def social_icon(kind, s=76):
+    ss = 4; S_ = s * ss
+    im = Image.new('RGBA', (S_, S_), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    if kind == 'ig':
+        g = Image.new('RGBA', (S_, S_)); gd = ImageDraw.Draw(g)
+        for y in range(S_):
+            u = y / S_
+            c = tuple(int(a + (b - a) * u) for a, b in zip((131, 58, 180), (253, 185, 75)))
+            gd.line((0, y, S_, y), fill=c + (255,))
+        m = Image.new('L', (S_, S_), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, S_ - 1, S_ - 1), int(S_ * 0.26), fill=255)
+        im.paste(g, (0, 0), m)
+        w = int(S_ * 0.075)
+        d.rounded_rectangle((S_ * 0.2, S_ * 0.2, S_ * 0.8, S_ * 0.8), int(S_ * 0.17), outline=WHITE, width=w)
+        d.ellipse((S_ * 0.35, S_ * 0.35, S_ * 0.65, S_ * 0.65), outline=WHITE, width=w)
+        d.ellipse((S_ * 0.66, S_ * 0.27, S_ * 0.74, S_ * 0.35), fill=WHITE)
+    elif kind == 'tt':
+        d.rounded_rectangle((0, 0, S_ - 1, S_ - 1), int(S_ * 0.26), fill=(10, 10, 10))
+        def note(dx, dy, col):
+            w = int(S_ * 0.1)
+            x = S_ * 0.52 + dx; y0 = S_ * 0.2 + dy; y1 = S_ * 0.66 + dy
+            d.rectangle((x, y0, x + w, y1), fill=col)
+            r = S_ * 0.15
+            d.ellipse((x + w - 2 * r - w * 0.2 - r * 0.6, y1 - r * 0.9, x + w - w * 0.2 - r * 0.6 + 2, y1 + r * 1.1), outline=col, width=w)
+            d.arc((x, y0 - S_ * 0.02, x + S_ * 0.26, y0 + S_ * 0.2), 180, 270, fill=col, width=w)
+        note(-S_ * 0.025, -S_ * 0.025, (37, 244, 238)); note(S_ * 0.025, S_ * 0.025, (254, 44, 85)); note(0, 0, WHITE)
+    else:
+        d.ellipse((0, 0, S_ - 1, S_ - 1), fill=(24, 119, 242))
+        f = FONT(800, int(S_ * 0.78))
+        d.text((S_ * 0.55, S_ * 0.56), 'f', font=f, fill=WHITE, anchor='mm')
+    return im.resize((s, s), Image.LANCZOS)
+
+def social_row(kind, label, size=46):
+    ic = social_icon(kind, 76)
+    t = text_im(label, size, WHITE, 700)
+    w = 76 + 22 + t.width
+    im = Image.new('RGBA', (max(w, 660), 92), (0, 0, 0, 0))
+    x0 = (im.width - w) // 2
+    im.alpha_composite(ic, (x0, 8)); im.alpha_composite(t, (x0 + 98, (92 - t.height) // 2))
+    return im
+
 def stepper_im(active):
     steps = ['WhatsApp Us', 'Confirm & Pay', 'We Process It', 'Get Your Receipt']
     f = FONT(700, 34); x = 0; parts = []
@@ -235,16 +275,13 @@ SHOTS = [
  dict(a=185.5, b=192.6, cards=[dict(crop=(1170, 70, 1745, 1080), pos='R', jc=True)]),
  dict(a=192.6, b=199.5, cards=[dict(crop=('center', -1, 600, 70, 1080), pos='C')]),
  dict(a=199.5, b=216.5, cards=[dict(crop=(764, 234, 1138, 1080), pos='C', jc=True)]),
- dict(a=216.5, b=223.0, cards=[dict(crop=(110, 200, 810, 1080), pos='C', jc=True)]),
- dict(a=223.0, b=272.3, cards=[dict(crop=(110, 200, 810, 1080), pos=('rect', MX, 150, None, 720)),
-                               dict(crop=(792, 55, 1690, 1080), pos=('rectR', None, 150, None, 720), border=WHITE, key='shot')]),
- dict(a=272.3, b=277.8, cards=[dict(crop=(110, 200, 810, 1080), pos='C', zoom=[(272.3, 1.0), (276.6, 1.12)])]),
+ dict(a=216.5, b=272.3, cards=[dict(crop=('face', 0.8, 700, 0.40, 'howto'), pos=('rect', MX, 150, None, 720), key='pres', mask='shot'),
+                               dict(crop=('shot',), pos=('rectR', None, 150, None, 720), border=WHITE, key='shot', enter=True)]),
+ dict(a=272.3, b=277.8, cards=[dict(crop=('face', 0.8, 700, 0.40, 'howto'), pos=('rectC', None, CARD_TOP, None, CARD_BOT - CARD_TOP), key='pres', mask='shot', zoom=[(272.3, 1.0), (276.6, 1.12)], focus=(0.5, 0.4))]),
  dict(a=277.8, b=298.2, cards=[dict(crop=(640, 70, 1460, 1080), pos='C', jc=True, zoom=[(292.9, 1.0), (293.05, 1.22), (294.3, 1.22), (294.6, 1.0)], focus=(0.5, 0.25))]),
  dict(a=298.2, b=314.2, cards=[dict(crop=(280, 200, 930, 1080), pos='L', jc=True)]),
- dict(a=314.2, b=335.2, cards=[dict(crop=(600, 70, 1235, 1080), pos='L', jc=True, zoom=[(314.2, 1.0), (315.6, 1.0), (315.9, 1.1), (318.0, 1.1), (318.3, 1.0)])]),
- dict(a=335.2, b=348.2, cards=[dict(crop=(70, 215, 630, 1080), pos='L', border=WHITE),
-                               dict(crop=(690, 70, 1200, 1080), pos='R')]),
- dict(a=348.2, b=360, cards=[dict(crop=(600, 70, 1340, 1080), pos='C')]),
+ dict(a=314.2, b=338.5, cards=[dict(crop=(600, 70, 1235, 1080), pos='L', jc=True, zoom=[(314.2, 1.0), (315.6, 1.0), (315.9, 1.1), (318.0, 1.1), (318.3, 1.0)])]),
+ dict(a=338.5, b=400, cards=[dict(crop=('face', 0.75, 880, 0.36, 'close'), pos=('rectR', None, CARD_TOP, None, CARD_BOT - CARD_TOP), key='close', mask='close')]),
 ]
 SHOT_STARTS = [s['a'] for s in SHOTS]
 
@@ -261,8 +298,66 @@ def interp(keys, t, default=1.0):
             return v0 + (v1 - v0) * u
     return keys[-1][1]
 
+# ---------------- per-frame tracking (face + WhatsApp screenshot bounds) ----------------
+TRK = json.load(open(f'{S}/build/track.json'))
+def _prep_face(recs):
+    n = len(recs); t0 = recs[0]['t']
+    raw = [r.get('face') for r in recs]
+    idx = [i for i in range(n) if raw[i]]
+    cx = np.interp(range(n), idx, [raw[i][0] for i in idx]); cy = np.interp(range(n), idx, [raw[i][1] for i in idx])
+    # split at hard cuts (big jumps), then smooth inside each piece
+    cuts = [0] + [i for i in range(1, n) if abs(cx[i] - cx[i - 1]) > 40 or abs(cy[i] - cy[i - 1]) > 50] + [n]
+    ox, oy = cx.copy(), cy.copy()
+    for a, b in zip(cuts, cuts[1:]):
+        for i in range(a, b):
+            lo, hi = max(a, i - 6), min(b, i + 7)
+            ox[i] = np.median(cx[lo:hi]) * 0.5 + np.mean(cx[lo:hi]) * 0.5
+            oy[i] = np.median(cy[lo:hi]) * 0.5 + np.mean(cy[lo:hi]) * 0.5
+    return t0, ox, oy
+def _prep_shot(recs):
+    n = len(recs); t0 = recs[0]['t']
+    b = []; last = None
+    for r in recs:
+        if r.get('shot'): last = r['shot']
+        b.append(last)
+    b = [x or next(y for y in b if y) for x in b]
+    a = np.array(b, np.float32)
+    out = a.copy()
+    for i in range(n):
+        out[i] = np.median(a[max(0, i - 2):i + 3], axis=0)
+    return t0, out
+FACE = {k: _prep_face(v) for k, v in TRK.items()}
+SHOTB = _prep_shot(TRK['howto'])
+def face_at(name, t):
+    t0, ox, oy = FACE[name]; i = int(np.clip(round((t - t0) * FPS), 0, len(ox) - 1))
+    return ox[i], oy[i]
+def shot_bounds(t):
+    t0, a = SHOTB; i = int(np.clip(round((t - t0) * FPS), 0, len(a) - 1))
+    return a[i]
+HLT = json.load(open(f'{S}/build/hltrack.json'))['track']
+HL_WIN = [('A', 223.16, 229.32), ('B', 229.5, 238.45), ('C', 244.43, 252.36), ('D', 252.36, 263.9), ('E', 265.9, 269.12), ('F', 269.12, 272.3)]
+def hl_at(k, t):
+    tr = HLT[k]
+    i = min(range(len(tr)), key=lambda j: abs(tr[j][0] - t))
+    if abs(tr[i][0] - t) > 0.05: return None
+    return tr[i][1], tr[i][2]
+
 def crop_box(card, t):
     c = card['crop']
+    if c[0] == 'face':
+        _, asp, ch, fy, name = c
+        if name == "howto" and 222.38 < t < 223.17: t = 223.25
+        cx, cy = face_at(name, t)
+        cw = ch * asp
+        y0 = min(max(cy - fy * ch, 0), 1080 - ch)
+        return (cx - cw / 2, y0, cx + cw / 2, y0 + ch)
+    if c[0] == 'shot':
+        x0, y0, x1, y1 = shot_bounds(t)
+        asp = 0.8; bw, bh = x1 - x0, y1 - y0
+        if bw / bh < asp: bw = bh * asp
+        else: bh = bw / asp
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        return (cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)
     if c[0] == 'follow':
         _, run, y0, y1, minw = c
         x0, x1 = smooth_bbox(t, run, minw)
@@ -382,6 +477,7 @@ def draw_el(canvas, im, cx, cy, a=1.0, s=1.0):
     blend(canvas, im[..., :3], im[..., 3].astype(np.float32) / 255 * a, x, y)
 
 # ----- build all graphics -----
+CLX = (MX + (W - MX - int(0.75 * (CARD_BOT - CARD_TOP)))) // 2   # centre of free area left of the closing card
 RX = 1435   # centre of right-hand free area (card on the left)
 LX = 520    # centre of left-hand free area (card on the right)
 
@@ -433,21 +529,22 @@ def build_elements():
            ('settle', 205.0, (1055, 22, 1525, 232), False, (1400, 210)), ('grab', 206.0, (1145, 262, 1875, 448), True, (1440, 380)),
            ('shopee', 207.3, (1232, 465, 1570, 802), False, (1330, 560)), ('boost', 209.0, (1550, 763, 1848, 1062), False, (1600, 560))]
     for w_, near, box, bf, pos in pay:
-        add(wt(w_, near), 216.0, logo_tile(214, box, 120 if box[2] - box[0] < 400 else 92, bf), pos[0], pos[1], 'pop')
-    add(wt('qrp', 196.5), 216.0, text_im('DuitNow QR', 36, CREAM, 700), 330, 362, 'fade')
+        add(wt(w_, near), 215.8, logo_tile(214, box, 120 if box[2] - box[0] < 400 else 92, bf), pos[0], pos[1], 'pop')
+    add(wt('qrp', 196.5), 215.8, text_im('DuitNow QR', 36, CREAM, 700), 330, 362, 'fade')
     # how it works
-    add(wt('show', 219.5), 222.9, text_im('How it works', 80), 960, 160, 'slideU')
+    add(wt('show', 219.5), 222.9, lines_im(['How it', 'works'], 84, align='center'), 960, 470, 'pop')
     st = [(223.0, 0), (wt('confirm', 243.5), 1), (wt('process', 252.5), 2), (wt('confirmation', 268.5), 3)]
     for i, (t0, k) in enumerate(st):
         t1 = st[i + 1][0] if i < 3 else 272.2
         add(t0, t1, stepper_im(k), 960, MY + 36, 'fade' if i else 'slideU')
-    mid = 916
+    mid = 960
     side = [(wt('first', 223.2), 229.6, ['Tell us the', 'service you need']),
             (wt('mobile', 231.0), 238.5, ['Mobile no.', 'Telco', 'Amount']),
             (wt('bill', 239.5), 242.2, ['Your bill', 'details']),
             (wt('confirm', 243.5), 249.6, ['Confirm', '& pay']),
             (wt('process', 252.5), 254.9, ['We process', 'it']),
             (wt('carefully', 256.0), 264.9, ['Checked', 'carefully']),
+            (265.9, 269.0, ['Transaction', 'successful']),
             (wt('confirmation', 268.5), 272.2, ['Receipt via', 'WhatsApp'])]
     for t0, t1, ls in side:
         add(t0, t1, lines_im(ls, 60, align='center'), mid, 470, 'pop')
@@ -468,23 +565,44 @@ def build_elements():
     add(wt('winter', 318.5) + 0.5, 335.1, pill_im('Service charge RM0.00', 46), 1290, 530, 'pop')
     add(wt('1st', 320.0), 335.1, text_im('1 – 12 Dec 2026', 104), 1290, 250, 'pop')
     add(wt('whatsapp', 329.5), 335.1, pill_im('WhatsApp 011-7524 1819', 46, WHITE, (37, 170, 86), 800), 1290, 670, 'slideU')
-    add(wt('terms', 334.2), 338.5, text_im('Terms & conditions apply.', 44, CREAM, 600), 1290, 800, 'fade')
-    add(wt('trust', 339.8), 348.1, lines_im(['Thank you', 'for your trust'], 64, align='center'), 960, 330, 'pop')
+    add(wt('terms', 334.2), 336.7, text_im('Terms & conditions apply.', 44, CREAM, 600), 1290, 800, 'fade')
+    # closing: title left, single presenter card right, then socials after the last line
+    t_end = BODY_LEN + HOLD
+    add(wt('trust', 339.8), t_end, lines_im(['Thank you', 'for your trust'], 88, align='center'), CLX, 270, 'pop', out_t=False)
+    EL[-1]['t1'] = t_end
+    t_soc = s2o(wt('business', 351.8, end=True)) + 0.15
+    add(t_soc, t_end, text_im('Follow Bunbee.co', 58, CREAM, 800), CLX, 470, 'slideU', out_t=True)
+    for i, (kind, label) in enumerate([('ig', 'Instagram — bunbee.co'), ('tt', 'TikTok — bunbee.co'), ('fb', 'Facebook — bunbeedotco')]):
+        add(t_soc + 0.35 + 0.3 * i, t_end, social_row(kind, label), CLX, 580 + i * 104, 'slideL', out_t=True)
 
 def end_card(canvas, u):
     # u: seconds into end card
     pass
 
-# ---------------- highlights on WhatsApp screenshot (source coords) ----------------
-HL = [(223.2, 229.5, (965, 375, 1685, 565)),
-      (230.4, 238.4, (1105, 105, 1525, 215)),
-      (238.5, 242.2, (915, 215, 1395, 755)),
-      (243.5, 249.6, (785, 545, 1445, 705)),
-      (249.7, 264.8, (775, 838, 1335, 928)),
-      (265.0, 268.3, (760, 145, 1120, 795)),
-      (268.4, 272.2, (760, 790, 1295, 905))]
+def draw_hl(canvas, p0, p1, a):
+    x0, y0 = int(round(p0[0])), int(round(p0[1])); x1, y1 = int(round(p1[0])), int(round(p1[1]))
+    w, h = x1 - x0, y1 - y0
+    if w < 12 or h < 12 or a <= 0: return
+    r = min(14, h // 3)
+    m = rr_mask(w, h, r)
+    inner = np.zeros_like(m); bw = 5
+    inner[bw:-bw, bw:-bw] = rr_mask(w - 2 * bw, h - 2 * bw, max(r - bw, 2))
+    ring = np.clip(m - inner, 0, 1)
+    blend(canvas, np.full((h, w, 3), YEL, np.uint8), inner * 0.13 * a, x0, y0)
+    blend(canvas, np.full((h, w, 3), YEL, np.uint8), ring * a, x0, y0)
+
+def _logo_mask():
+    cap = cv2.VideoCapture(SRC); cap.set(cv2.CAP_PROP_POS_MSEC, 340000); ok, fr = cap.read(); cap.release()
+    g = cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY)[0:215, 0:648]
+    m = (g > 14).astype(np.uint8) * 255
+    return cv2.dilate(m, np.ones((7, 7), np.uint8))
 
 def main():
+    global LOGO_MASK, PRES_FILL, LOGO_FEATHER
+    LOGO_MASK = _logo_mask()
+    LOGO_FEATHER = cv2.GaussianBlur(cv2.dilate(LOGO_MASK, np.ones((9, 9), np.uint8)).astype(np.float32) / 255, (0, 0), 3)
+    _raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', '223.25', '-i', SRC, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
+    PRES_FILL = np.frombuffer(_raw, np.uint8).reshape(1080, 1920, 3).copy(); PRES_FILL[0:215, 0:648] = 0
     build_elements()
     cues = build_cues()
     subs = [(c['s'], c['e'], sub_im(c['text'])) for c in cues]
@@ -534,8 +652,12 @@ def main():
     for fi in frames_to_do:
         T = fi / FPS
         canvas = bg.copy()
-        if T < BODY_LEN:
-            st, seg = o2s(T)
+        if T < BODY_LEN + HOLD:
+            hold_u = 0.0
+            if T < BODY_LEN:
+                st, seg = o2s(T)
+            else:
+                seg = SEGS[-1]; st = seg['src_out'] - 2.0 / FPS; hold_u = (T - BODY_LEN) / HOLD
             seg_i = SEGS.index(seg)
             vt = st
             if 276.0 <= st < 277.8: vt = 275.9
@@ -548,9 +670,21 @@ def main():
                 cur_frame = fr
             frame = cv2.cvtColor(cur_frame, cv2.COLOR_BGR2RGB)
             shot = SHOTS[shot_at(st)]
-            if 64 <= st < 93.3 or 137 <= st:
+            if 343.2 <= st < 348.65:
+                # old logo overlaps the hijab here: rebuild it by mirroring the other side of the head
+                frame = frame.copy(); fcx = face_at('close', st)[0]
+                xs = (2 * fcx - np.arange(648)).astype(int)
+                ok_ = (xs >= 0) & (xs < 1920)
+                mir = np.zeros((215, 648, 3), np.uint8); mir[:, ok_] = frame[0:215, xs[ok_]]
+                fm = LOGO_FEATHER[..., None]
+                frame[0:215, 0:648] = (mir * fm + frame[0:215, 0:648] * (1 - fm)).astype(np.uint8)
+                # soften the seam under the patch: blend rows 195-240 towards a vertical blur
+                band = frame[180:250, 0:700].astype(np.float32); bl = cv2.GaussianBlur(band, (1, 0), sigmaX=0.1, sigmaY=9)
+                wv = np.clip(1 - np.abs(np.arange(180, 250) - 212) / 30, 0, 1)[:, None, None] * (np.arange(700) < 660)[None, :, None]
+                frame[180:250, 0:700] = (bl * wv + band * (1 - wv)).astype(np.uint8)
+            elif 64 <= st < 93.3 or 137 <= st:
                 frame = frame.copy(); frame[0:215, 0:648] = 0
-            if not (93.3 <= st < 99.3 or 223.0 <= st < 272.3):
+            if not (93.3 <= st < 99.3 or 216.5 <= st < 272.3 or st >= 338.5):
                 draw_el(canvas, bug, W - MX - bug.shape[1] / 2, MY + bug.shape[0] / 2 - 6, 0.92)
             jc_flag = seg_i % 2 == 1
             maps = {}
@@ -561,34 +695,52 @@ def main():
                 if key in rects and not ONLY:
                     cr = rects[key]
                     cr = [c + (t - c) * 0.28 for c, t in zip(cr, tr)]
+                elif card.get('enter') and not ONLY:
+                    cr = [tr[0] + 420, tr[1], tr[2], tr[3]]
                 else:
                     cr = tr
                 rects[key] = cr
                 z = interp(card.get('zoom'), st)
                 if card.get('jc') and jc_flag: z *= 1.07
-                mp = draw_card(canvas, frame, cr, box, z, card.get('focus', (0.5, 0.3)), card.get('border', YEL))
-                maps[key] = mp
+                if hold_u: z *= 1 + 0.035 * hold_u
+                fsrc = frame
+                mk = card.get('mask')
+                if mk == 'shot':
+                    if 222.38 < st < 223.17:
+                        fsrc = PRES_FILL
+                    fsrc = fsrc.copy(); fsrc[:, max(0, int(shot_bounds(st)[0]) - 4):] = 0
+                elif mk == 'close' and st < 343.3:
+                    fsrc = frame.copy(); fsrc[:, :650] = 0
+                elif card['crop'][0] == 'shot':
+                    x0, y0, x1, y1 = [int(v) for v in shot_bounds(st)]
+                    fsrc = np.zeros_like(frame); fsrc[y0:y1, x0:x1] = frame[y0:y1, x0:x1]
+                mp = draw_card(canvas, fsrc, cr, box, z, card.get('focus', (0.5, 0.3)), card.get('border', YEL))
+                maps[key] = (mp, cr)
             for k in list(rects):
                 if k not in [c.get('key', i) for i, c in enumerate(shot['cards'])]: del rects[k]
-            # highlights
-            if 'shot' in maps and maps['shot']:
-                sx0, sy0, kx, ky, x, y = maps['shot']
-                for a, b, (hx0, hy0, hx1, hy1) in HL:
-                    if a <= st <= b:
-                        u = min(1, (st - a) / 0.25)
-                        cw_, ch_ = int(round(rects['shot'][2])), int(round(rects['shot'][3]))
-                        p0 = (max(x + 6, int(x + (hx0 - sx0) / kx)), max(y + 6, int(y + (hy0 - sy0) / ky)))
-                        p1 = (min(x + cw_ - 6, int(x + (hx1 - sx0) / kx)), min(y + ch_ - 6, int(y + (hy1 - sy0) / ky)))
-                        ov = canvas.copy()
-                        th = 6 + int(2 * math.sin(T * 8))
-                        cv2.rectangle(ov, p0, p1, YEL, th, cv2.LINE_AA)
-                        canvas[:] = (ov * u + canvas * (1 - u)).astype(np.uint8)
+            # highlights: tracked per frame on the screenshot, mapped through the same transform as the card
+            if 'shot' in maps and maps['shot'][0]:
+                (sx0, sy0, kx, ky, x, y), cr = maps['shot']
+                bx0, by0, bx1, by1 = shot_bounds(st)
+                for k, h0, h1 in HL_WIN:
+                    if not (h0 <= st < h1): continue
+                    r = hl_at(k, st)
+                    if not r or r[0] < 0.7: continue
+                    a_ = min(1, (st - h0) / 0.2, (h1 - st) / 0.15)
+                    hx0, hy0, hx1, hy1 = r[1]
+                    hx0, hx1 = max(hx0 - 6, bx0 + 4), min(hx1 + 6, bx1 - 4)
+                    hy0, hy1 = max(hy0 - 6, by0 + 95), min(hy1 + 6, by1 - 60)
+                    if hy1 - hy0 < 30: continue
+                    p0 = (x + (hx0 - sx0) / kx, y + (hy0 - sy0) / ky)
+                    p1 = (x + (hx1 - sx0) / kx, y + (hy1 - sy0) / ky)
+                    p0 = (max(p0[0], cr[0] + 8), max(p0[1], cr[1] + 8)); p1 = (min(p1[0], cr[0] + cr[2] - 8), min(p1[1], cr[1] + cr[3] - 8))
+                    draw_hl(canvas, p0, p1, a_)
             # spinner
             if spin_t0 <= T <= spin_t1 + 0.2:
                 a = min(1, (T - spin_t0) / 0.2) * (1 - max(0, (T - spin_t1) / 0.2))
                 draw_el(canvas, spin[int(T * 14) % 12], RX, 340, a)
         else:
-            u = T - BODY_LEN
+            u = T - BODY_LEN - HOLD
             a = min(1, u / 0.4) * (1 - max(0, (u - (END_CARD - 0.5)) / 0.5))
             draw_el(canvas, endc, W / 2, H / 2, a)
         for e in EL:

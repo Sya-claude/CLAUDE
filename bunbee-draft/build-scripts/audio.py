@@ -112,7 +112,7 @@ bpm = 112; beat = 60 / bpm
 prog = [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]]
 up = np.zeros(N, np.float32)
 t = t_skit_end; bar = 0
-end_up = BODY_LEN + END_CARD
+end_up = BODY_LEN + HOLD + END_CARD
 while t < t_outro:
     ch = prog[bar % 4]
     bright = t >= t_promo
@@ -209,7 +209,7 @@ put(sfx, s_stop(), t_wait)
 put(sfx, s_chime(0.28), s2o(wt('one', 299.0)))
 put(sfx, s_chime(0.28, 1760), s2o(wt('three', 303.2)))
 for k in range(4): put(sfx, s_tick(0.3), s2o(wt('1st', 320.0)) + k * 0.5)
-put(sfx, s_chime(0.3, 1319), BODY_LEN + 0.1)
+put(sfx, s_chime(0.3, 1319), BODY_LEN + HOLD + 0.1)
 for name, x in (('music', music), ('sfx', sfx)):
     sf.write(f'{B}/{name}.wav', x, SR)
 print('t_skit_end', t_skit_end, 't_wait', t_wait, 'len', TOTAL)

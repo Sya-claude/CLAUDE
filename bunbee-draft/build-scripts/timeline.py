@@ -7,7 +7,8 @@ EDL = json.load(open(f'{S}/build/edl.json'))
 SEGS = EDL['segs']
 BODY_LEN = EDL['len']
 END_CARD = 5.0
-TOTAL = BODY_LEN + END_CARD
+HOLD = 3.2          # freeze on the closing card so the social list stays up ~4.5 s
+TOTAL = BODY_LEN + HOLD + END_CARD
 
 def s2o(t):
     """source time -> output time (times inside removed gaps snap to the next kept frame)."""
