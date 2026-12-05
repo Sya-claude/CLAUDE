@@ -126,6 +126,14 @@ def lower_third():
     d.text((36, 176), 'Founder, Bunbee.co Click & Pay', font=FONT(700, 42), fill=WHITE, anchor='lm')
     return shadowed(im)
 
+def feedback_card(path, w=660):
+    c = Image.open(path).convert('RGBA')
+    h = int(c.height * w / c.width); c = c.resize((w, h), Image.LANCZOS)
+    m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w - 1, h - 1), 24, fill=255)
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); im.paste(c, (0, 0), m)
+    ImageDraw.Draw(im).rounded_rectangle((0, 0, w - 1, h - 1), 24, outline=YEL, width=4)
+    return shadowed(im, (0, 6), 10, 150)
+
 def social_icon(kind, s=76):
     ss = 4; S_ = s * ss
     im = Image.new('RGBA', (S_, S_), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
@@ -568,16 +576,37 @@ def build_elements():
     add(wt('terms', 334.2), 336.7, text_im('Terms & conditions apply.', 44, CREAM, 600), 1290, 800, 'fade')
     # closing: title left, single presenter card right, then socials after the last line
     t_end = BODY_LEN + HOLD
-    add(wt('trust', 339.8), t_end, lines_im(['Thank you', 'for your trust'], 88, align='center'), CLX, 270, 'pop', out_t=False)
+    add(wt('trust', 339.8), t_end, lines_im(['Thank you', 'for your trust'], 88, align='center'), CLX, 205, 'pop', out_t=False)
     EL[-1]['t1'] = t_end
     t_soc = s2o(wt('business', 351.8, end=True)) + 0.15
-    add(t_soc, t_end, text_im('Follow Bunbee.co', 58, CREAM, 800), CLX, 470, 'slideU', out_t=True)
+    # customer feedback (customer messages only) under the title, until the social list comes in
+    fa, fb = feedback_card(f'{S}/fb/fbA.png'), feedback_card(f'{S}/fb/fbB.png')
+    add(wt('satisfaction', 339.9), t_soc - 0.1, pill_im('Customer feedback', 34, DARK, YEL, 700), CLX, 352, 'pop', delay=0.0)
+    EL[-1]['t1'] = t_soc - 0.1
+    y = 392
+    for k, (im, w_, near) in enumerate([(fa, 'satisfaction', 339.9), (fb, 'successful', 343.8)]):
+        add(wt(w_, near) + 0.2, 0, im, CLX, y + im.height / 2 - 26, 'slideL')
+        EL[-1]['t1'] = t_soc - 0.1
+        y += im.height - 52 + 12
+    add(t_soc, t_end, text_im('Follow Bunbee.co', 58, CREAM, 800), CLX, 420, 'slideU', out_t=True)
     for i, (kind, label) in enumerate([('ig', 'Instagram — bunbee.co'), ('tt', 'TikTok — bunbee.co'), ('fb', 'Facebook — bunbeedotco')]):
-        add(t_soc + 0.35 + 0.3 * i, t_end, social_row(kind, label), CLX, 580 + i * 104, 'slideL', out_t=True)
+        add(t_soc + 0.35 + 0.3 * i, t_end, social_row(kind, label), CLX, 530 + i * 104, 'slideL', out_t=True)
 
 def end_card(canvas, u):
     # u: seconds into end card
     pass
+
+def depink(rgb):
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV).astype(np.float32)
+    h, sat = hsv[..., 0], hsv[..., 1]
+    purple = ((h >= 115) & (h < 158)).astype(np.float32)
+    pink = ((h >= 158) | (h <= 3)).astype(np.float32)
+    m = cv2.GaussianBlur(np.clip(purple + pink, 0, 1), (0, 0), 2)
+    w_p = cv2.GaussianBlur(purple, (0, 0), 2)
+    nh = np.where(m > 0.01, 18.0, h)
+    nsat = sat * (1 - 0.75 * w_p) * (1 - 0.35 * (m - w_p).clip(0, 1))
+    hsv[..., 0] = np.where(m > 0.5, nh, h); hsv[..., 1] = sat * (1 - m) + nsat * m
+    return cv2.cvtColor(hsv.clip(0, 255).astype(np.uint8), cv2.COLOR_HSV2RGB)
 
 def draw_hl(canvas, p0, p1, a):
     x0, y0 = int(round(p0[0])), int(round(p0[1])); x1, y1 = int(round(p1[0])), int(round(p1[1]))
@@ -684,6 +713,9 @@ def main():
                 frame[180:250, 0:700] = (bl * wv + band * (1 - wv)).astype(np.uint8)
             elif 64 <= st < 93.3 or 137 <= st:
                 frame = frame.copy(); frame[0:215, 0:648] = 0
+            if 326.0 <= st < 336.8:
+                # tablet screen throws a pink/purple cast on the sweater: neutralise it below the face
+                frame = frame.copy(); frame[450:1080, 560:1280] = depink(frame[450:1080, 560:1280])
             if not (93.3 <= st < 99.3 or 216.5 <= st < 272.3 or st >= 338.5):
                 draw_el(canvas, bug, W - MX - bug.shape[1] / 2, MY + bug.shape[0] / 2 - 6, 0.92)
             jc_flag = seg_i % 2 == 1
