@@ -134,6 +134,39 @@ def feedback_card(path, w=660):
     ImageDraw.Draw(im).rounded_rectangle((0, 0, w - 1, h - 1), 24, outline=YEL, width=4)
     return shadowed(im, (0, 6), 10, 150)
 
+def bee_im(w=300):
+    k = 4; Wd, Hd = 320 * k, 280 * k
+    im = Image.new('RGBA', (Wd, Hd), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    O = DARK; lw = 7 * k
+    # wings (behind body)
+    for box in ((95, 8, 185, 110), (160, 0, 260, 100)):
+        d.ellipse([v * k for v in box], fill=(235, 248, 255, 235), outline=O, width=lw)
+    # stinger
+    d.polygon([(28 * k, 170 * k), (60 * k, 155 * k), (60 * k, 188 * k)], fill=O)
+    # body
+    bx0, by0, bx1, by1 = 50 * k, 95 * k, 250 * k, 255 * k
+    body = Image.new('L', (Wd, Hd), 0); ImageDraw.Draw(body).ellipse((bx0, by0, bx1, by1), fill=255)
+    fill = Image.new('RGBA', (Wd, Hd), YEL + (255,)); im.paste(fill, (0, 0), body)
+    stripes = Image.new('RGBA', (Wd, Hd), (0, 0, 0, 0)); sd = ImageDraw.Draw(stripes)
+    for x in (95, 140, 185):
+        sd.rounded_rectangle((x * k, 80 * k, (x + 22) * k, 270 * k), 8 * k, fill=O + (255,))
+    sm = Image.new('L', (Wd, Hd), 0); sm.paste(body, (0, 0)); im.paste(stripes, (0, 0), Image.fromarray(np.minimum(np.asarray(body), np.asarray(stripes.split()[3]))))
+    d.ellipse((bx0, by0, bx1, by1), outline=O, width=lw)
+    # head
+    hx0, hy0, hx1, hy1 = 200 * k, 90 * k, 312 * k, 200 * k
+    d.ellipse((hx0, hy0, hx1, hy1), fill=YEL, outline=O, width=lw)
+    # antennae
+    d.line((240 * k, 95 * k, 225 * k, 45 * k), fill=O, width=lw); d.ellipse((212 * k, 32 * k, 236 * k, 56 * k), fill=O)
+    d.line((275 * k, 95 * k, 290 * k, 45 * k), fill=O, width=lw); d.ellipse((280 * k, 32 * k, 304 * k, 56 * k), fill=O)
+    # face
+    for ex in (238, 275):
+        d.ellipse(((ex - 9) * k, 128 * k, (ex + 9) * k, 150 * k), fill=O)
+        d.ellipse(((ex - 3) * k, 131 * k, (ex + 3) * k, 138 * k), fill=WHITE)
+    d.ellipse((216 * k, 152 * k, 236 * k, 166 * k), fill=(246, 150, 170)); d.ellipse((280 * k, 152 * k, 300 * k, 166 * k), fill=(246, 150, 170))
+    d.arc((240 * k, 145 * k, 272 * k, 175 * k), 20, 160, fill=O, width=5 * k)
+    im = im.resize((w, int(w * Hd / Wd)), Image.LANCZOS)
+    return shadowed(im, (0, 8), 12, 160)
+
 def social_icon(kind, s=76):
     ss = 4; S_ = s * ss
     im = Image.new('RGBA', (S_, S_), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
@@ -470,6 +503,9 @@ def el_state(e, T):
         elif e['anim'] == 'slideR': dx = 120 * (1 - ease_out_back(u_in))
         elif e['anim'] == 'slideU': dy = 80 * (1 - ease_out_back(u_in))
         elif e['anim'] == 'fade': pass
+    if e['anim'] == 'bob':
+        if u_in < 1: s = 0.55 + 0.45 * ease_out_back(max(u_in, 0))
+        dy = 7 * math.sin(T * 3.2); dx = 4 * math.sin(T * 1.7)
     if e['anim'] == 'shake' and u_in < 2:
         dx = 14 * math.sin(T * 70) * max(0, 1 - u_in / 2); s = 0.6 + 0.4 * ease_out_back(min(u_in, 1))
     if u_out > 0:
@@ -574,6 +610,8 @@ def build_elements():
     add(wt('1st', 320.0), 335.1, text_im('1 – 12 Dec 2026', 104), 1290, 250, 'pop')
     add(wt('whatsapp', 329.5), 335.1, pill_im('WhatsApp 011-7524 1819', 46, WHITE, (37, 170, 86), 800), 1290, 670, 'slideU')
     add(wt('terms', 334.2), 336.7, text_im('Terms & conditions apply.', 44, CREAM, 600), 1290, 800, 'fade')
+    # bee sticker covering the tablet / chest area in the promo shot
+    add(300.6, 308.0, bee_im(330), 215, 745, 'bob', out_t=True)
     # closing: title left, single presenter card right, then socials after the last line
     t_end = BODY_LEN + HOLD
     add(wt('trust', 339.8), t_end, lines_im(['Thank you', 'for your trust'], 88, align='center'), CLX, 205, 'pop', out_t=False)
