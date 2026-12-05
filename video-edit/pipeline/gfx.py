@@ -7,8 +7,9 @@ usage: python3 gfx.py <W> <H> [--draft] [--start s --end s] [--png t1,t2,...]
 """
 import math, os, re, sys, functools
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-from timeline import to_new, ENDCARD_START, TOTAL_DUR, FPS, WORK
+from timeline import to_new, from_new, ENDCARD_START, TOTAL_DUR, FPS, WORK
 import events
+import layout
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 W, H = int(sys.argv[1]), int(sys.argv[2])
@@ -140,18 +141,6 @@ def title(text, small=False):
     return finish(img)
 
 
-def price(top, big, small=False):
-    ft, fb = font(F_XB, 30 if not small else 26), font(F_BLACK, 104 if not small else 80)
-    w = max(tsize(ft, top)[0], tsize(fb, big)[0]) + 80 * K
-    h = (180 if not small else 145) * K
-    img = canvas(w + 20 * K, h + 20 * K)
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle((10 * K, 10 * K, 10 * K + w, 10 * K + h), radius=28 * K, fill=WHITE, outline=PINK, width=int(5 * K))
-    text_c(d, 10 * K + w / 2, 10 * K + h * 0.25, top, ft, BROWN)
-    text_c(d, 10 * K + w / 2, 10 * K + h * 0.64, big, fb, PINK, 0)
-    return finish(img)
-
-
 def stamp(text, sub, small=False):
     f, fs = (font(F_BLACK, 92), font(F_XB, 30)) if not small else (font(F_BLACK, 76), font(F_XB, 24))
     tw = max(tsize(f, text)[0], tsize(fs, sub)[0])
@@ -236,13 +225,13 @@ def clock_ff(t, label):
 
 
 def data_popup():
-    img, d = card(470, 300, fill=(245, 245, 248), outline=(210, 210, 215), r=34)
-    icon(d, 64 * K, 70 * K, 28 * K, "x")
-    d.text((106 * K, 46 * K), "Mobile Data", font=font(F_BLACK, 38), fill=DARK)
-    d.text((40 * K, 120 * K), "Data quota exhausted", font=font(F_XB, 32), fill=RED)
-    d.text((40 * K, 165 * K), "0 MB left", font=font(F_BOLD, 30), fill=(90, 90, 100))
-    d.rounded_rectangle((40 * K, 222 * K, 440 * K, 285 * K), radius=30 * K, fill=PINK)
-    text_c(d, 240 * K, 252 * K, "Top up now", font(F_BLACK, 30), WHITE)
+    """phone-style notification: 0 MB Left"""
+    img, d = card(400, 270, fill=(248, 248, 250), outline=(210, 210, 215), r=34)
+    icon(d, 60 * K, 66 * K, 26 * K, "x")
+    d.text((100 * K, 44 * K), "Mobile Data", font=font(F_XB, 32), fill=DARK)
+    text_c(d, 210 * K, 145 * K, "0 MB Left", font(F_BLACK, 66), RED)
+    d.rounded_rectangle((40 * K, 200 * K, 380 * K, 258 * K), radius=29 * K, fill=PINK)
+    text_c(d, 210 * K, 229 * K, "Top up now", font(F_BLACK, 28), WHITE)
     return finish(img, op=0.45)
 
 
@@ -309,6 +298,126 @@ def tnc():
     return finish(img, shadow=False)
 
 
+# -------------------------------------------------------- kinetic text ----
+KSTYLE = {  # font, size, fill, stroke colour
+    "lead": (F_XB, 46, BROWN, WHITE),
+    "big": (F_BLACK, 112, BROWN, WHITE),
+    "pink": (F_BLACK, 112, PINK, WHITE),
+    "red": (F_BLACK, 112, RED, WHITE),
+    "yellow": (F_BLACK, 112, YEL, BROWN),
+}
+
+
+@functools.lru_cache(None)
+def kin_line(text, style, maxw):
+    path, size, fill, sfill = KSTYLE[style]
+    while True:
+        f = font(path, size)
+        tw, th, b = tsize(f, text)
+        st = max(2, size * (0.075 if style != "lead" else 0.06) * K)
+        if tw + 4 * st <= (maxw - 6) * K or size < 20:
+            break
+        size *= 0.94
+    asc = size * K * (0.74 if style != "lead" else 0.76)          # cap height-ish box: consistent line rhythm
+    img = canvas(tw + 4 * st, asc + 4 * st + size * 0.2 * K)
+    d = ImageDraw.Draw(img)
+    d.text((2 * st - b[0], 2 * st - b[1]), text, font=f, fill=fill, stroke_width=int(st), stroke_fill=sfill)
+    return finish(img, blur=8, off=4, op=0.28)
+
+
+def price(top, big, reveal=False, z=1.0):
+    """service price card: label, 'from', big price (price can pop in later). z = size factor"""
+    Z = K * z
+    ft, ff, fb = font(F_BLACK, 34 * z), font(F_XB, 28 * z), font(F_BLACK, 112 * z)
+    w = max(tsize(ft, top)[0], tsize(fb, big)[0]) + 90 * Z
+    h = 250 * Z
+    img = canvas(w + 20 * K, h + 20 * K)
+    d = ImageDraw.Draw(img)
+    o = 10 * K
+    d.rounded_rectangle((o, o, o + w, o + h), radius=30 * Z, fill=WHITE, outline=PINK, width=int(6 * Z))
+    d.rounded_rectangle((o, o, o + w, o + 70 * Z), radius=30 * Z, fill=PINK)
+    d.rectangle((o, o + 40 * Z, o + w, o + 70 * Z), fill=PINK)
+    text_c(d, o + w / 2, o + 35 * Z, top, ft, WHITE)
+    text_c(d, o + w / 2, o + 102 * Z, "from", ff, BROWN)
+    if not reveal:
+        text_c(d, o + w / 2, o + 180 * Z, big, fb, PINK)
+    return finish(img)
+
+
+@functools.lru_cache(None)
+def price_big(big, z=1.0):
+    fb = font(F_BLACK, 112 * z)
+    tw, th, _ = tsize(fb, big)
+    img = canvas(tw + 30 * K, th + 40 * K)
+    text_c(ImageDraw.Draw(img), img.width / 2, img.height / 2, big, fb, PINK, 0)
+    return finish(img, shadow=False)
+
+
+@functools.lru_cache(None)
+def asset(name, h=None, w=None):
+    im = Image.open(os.path.join(WORK, "assets", name + ".png")).convert("RGBA")
+    if h:
+        sc = h * S / im.height
+    else:
+        sc = w * S / im.width
+    return im.resize((max(1, int(im.width * sc)), max(1, int(im.height * sc))), Image.LANCZOS)
+
+
+@functools.lru_cache(None)
+def asset_tile(name, h):
+    """logo tile with a soft shadow (for the telco / utility grid)"""
+    im = asset(name, h)
+    b, o = int(8 * S) + 1, int(4 * S)
+    out = canvas(im.width + 2 * b, im.height + 2 * b + o)
+    sh = Image.new("RGBA", im.size, (40, 10, 20, 0))
+    sh.putalpha(im.getchannel("A").point(lambda v: int(v * 0.35)))
+    out.alpha_composite(sh, (b, b + o))
+    out = out.filter(ImageFilter.GaussianBlur(b / 2))
+    out.alpha_composite(im, (b, b))
+    return out
+
+
+@functools.lru_cache(None)
+def step_chip(i, label, state):
+    """state: todo | active | done"""
+    f, fn = font(F_XB, 31), font(F_BLACK, 28)
+    tw = tsize(f, label)[0]
+    h = 72 * K
+    r = 23 * K
+    w = 14 * K + 2 * r + 10 * K + tw + 20 * K
+    img = canvas(w + 20 * K, h + 20 * K)
+    d = ImageDraw.Draw(img)
+    fill, out, tc = {"todo": ((255, 255, 255, 200), (230, 190, 205), (150, 120, 110)),
+                     "active": (PINK, PINK, WHITE), "done": (WHITE, GREEN, BROWN)}[state]
+    d.rounded_rectangle((10 * K, 10 * K, 10 * K + w, 10 * K + h), radius=h / 2, fill=fill, outline=out, width=int(4 * K))
+    cx, cy = 10 * K + 14 * K + r, 10 * K + h / 2
+    if state == "done":
+        icon(d, cx, cy, r, "check")
+    else:
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=YEL if state == "active" else (240, 225, 230))
+        text_c(d, cx, cy, str(i + 1), fn, BROWN)
+    d.text((cx + r + 10 * K, cy - tsize(f, label)[1] / 2 - tsize(f, label)[2][1]), label, font=f, fill=tc)
+    return finish(img, blur=6, off=3, op=0.25)
+
+
+@functools.lru_cache(None)
+def arrow():
+    img = canvas(30 * K, 40 * K)
+    text_c(ImageDraw.Draw(img), 15 * K, 20 * K, "➜", ImageFont.truetype(F_SYM, int(26 * K)), BROWN)
+    return finish(img, shadow=False)
+
+
+@functools.lru_cache(None)
+def hl_label(text):
+    f = font(F_BLACK, 28)
+    tw, th, _ = tsize(f, text)
+    img = canvas(tw + 40 * K, 52 * K)
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((0, 0, img.width, img.height), radius=14 * K, fill=(226, 30, 100))
+    text_c(d, img.width / 2, img.height / 2, text, f, WHITE)
+    return finish(img, blur=6, off=3, op=0.3)
+
+
 # ------------------------------------------------------------ animation ----
 def ease_back(x):
     c1, c3 = 1.70158, 2.70158
@@ -354,6 +463,7 @@ def anim(kind, t, d):
 
 _lut_cache = {}
 SAFE = (96, 54, 1824, 1026)   # YouTube title-safe area (5% margins) in design px
+SUB_TOP = 900                 # graphics stay above this line: the bottom band is kept for subtitles
 
 
 def safe_xy(img, x, y):
@@ -364,6 +474,14 @@ def safe_xy(img, x, y):
     x = min(max(x, x0 + w / 2), x1 - w / 2) if w < x1 - x0 else (x0 + x1) / 2
     y = min(max(y, y0 + h / 2), y1 - h / 2) if h < y1 - y0 else (y0 + y1) / 2
     return x, y
+
+
+def safe_s(img, cx, cy, s):
+    """limit a pop/overshoot scale so the sprite's visible box stays inside SAFE while animating"""
+    pad = 10 + 1 / S
+    w, h = img.width / S / 2 - pad, img.height / S / 2 - pad
+    lim = min((SAFE[2] - cx) / w, (cx - SAFE[0]) / w, (SAFE[3] - cy) / h, (cy - SAFE[1]) / h)
+    return min(s, max(0.5, lim))
 
 
 def place(cv, img, cx, cy, s=1.0, a=1.0, rot=0.0):
@@ -446,12 +564,12 @@ def hearts(cv, t, d):
     rnd = random.Random(7)
     for i in range(26):
         side = i % 2
-        x = rnd.uniform(60, 520) if side == 0 else rnd.uniform(1420, 1880)
+        x = rnd.uniform(130, 500) if side == 0 else rnd.uniform(1440, 1790)
         start = rnd.uniform(0, max(0.1, d - 3))
         life = rnd.uniform(3.0, 4.5)
         lt = t - start
         if 0 <= lt <= life:
-            y = 1100 - lt / life * 900
+            y = 990 - lt / life * 860
             a = min(1, lt / 0.4, (life - lt) / 0.8) * 0.85
             place(cv, heart(rnd.choice([34, 44, 56]), rnd.choice([PINK, (255, 120, 160), RED])),
                   x + math.sin(lt * 2 + i) * 30, y, 1, a)
@@ -460,32 +578,42 @@ def hearts(cv, t, d):
 
 
 # ------------------------------------------------------------- end card ----
+@functools.lru_cache(None)
+def endcard_bg():
+    im = Image.open(os.path.join(WORK, "plate_nologo_1080.png")).convert("RGBA")
+    return im.resize((W, H), Image.LANCZOS)
+
+
 def endcard(cv, t):
-    items_l = [(0.15, chip("Top-up from RM5", "phone", 40), 420, 330),
-               (0.35, chip("Bills from RM10", "bill", 40), 420, 450),
-               (0.55, None, 420, 590)]
-    for t0, img, x, y in items_l:
-        s, a, dx, dy, _ = anim("slide_l", max(0, t - t0), 99)
-        if t < t0:
-            continue
-        if img is None:
-            img = _wa_pill()
-        x, y = safe_xy(img, x, y)
-        place(cv, img, x + dx, y, s, a)
-    for t0, img, x, y, kind in [(0.25, title("PROMO 1 - 12 DEC 2026", small=True), 1500, 330, "slide_r"),
-                                (0.45, chip("Facebook @bunbeedotco", "heart", 36), 1500, 460, "slide_r"),
-                                (0.75, _subscribe(), 1500, 610, "pop")]:
+    """plate + Bunbee logo card + the existing WhatsApp QR (fully visible from 0.45 s to 4.45 s)"""
+    cv.alpha_composite(endcard_bg())
+    items = [(0.0, asset_tile("logo_card", 600), 600, 470, "pop"),
+             (0.15, asset_tile("qr_card", 600), 1320, 470, "pop"),
+             (0.35, _scan_tag(), 1320, 128, "pop"),
+             (0.5, _wa_pill(), 1320, 860, "slide_r"),
+             (0.6, title("PROMO 1 - 12 DEC 2026", small=True), 600, 860, "slide_l"),
+             (0.8, chip("Facebook @bunbeedotco", "heart", 30), 600, 965, "slide_l")]
+    for t0, img, x, y, kind in items:
         if t < t0:
             continue
         s, a, dx, dy, _ = anim(kind, t - t0, 99)
         x, y = safe_xy(img, x, y)
-        if kind == "pop" and t - t0 > 0.6:
-            s *= 1 + 0.04 * math.sin((t - t0) * 2 * math.pi * 1.2)
         place(cv, img, x + dx, y, s, a)
-    # fade to black for the last 0.6 s
-    fa = clamp((t - 4.4) / 0.6)
+    fa = clamp((t - 4.45) / 0.55)          # fade to black for the last ~0.5 s
     if fa > 0:
         cv.alpha_composite(Image.new("RGBA", (W, H), (0, 0, 0, int(255 * fa))))
+
+
+@functools.lru_cache(None)
+def _scan_tag():
+    f = font(F_BLACK, 34)
+    t = "SCAN TO WHATSAPP US"
+    tw = tsize(f, t)[0]
+    img = canvas(tw + 60 * K, 70 * K)
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((0, 0, img.width, img.height), radius=35 * K, fill=YEL, outline=BROWN, width=int(4 * K))
+    text_c(d, img.width / 2, img.height / 2 - 2 * K, t, f, BROWN)
+    return finish(img)
 
 
 @functools.lru_cache(None)
@@ -524,6 +652,12 @@ def watermark():
 
 
 # ------------------------------------------------------------ the scene ----
+def _vis(img):
+    """visible size (design px) of a finished sprite, without its drop-shadow padding"""
+    pad = 10 + 1 / S
+    return img.width / S - 2 * pad, img.height / S - 2 * pad
+
+
 class Ev:
     def __init__(self, e):
         self.e = e
@@ -544,11 +678,9 @@ class Ev:
         elif k == "title":
             self.sprite = title(e["text"], e.get("small", False))
         elif k == "price":
-            self.sprite = price(e["top"], e["big"], e.get("small", False))
+            self.sprite = price(e["top"], e["big"], reveal=bool(e.get("reveal")), z=e.get("z", 1.0))
         elif k == "stamp":
             self.sprite = stamp(e["text"], e["sub"], e.get("small", False))
-        elif k == "step":
-            self.sprite = step(e["n"], e["caption"])
         elif k == "data_popup":
             self.sprite = data_popup()
         elif k == "wa_bubble":
@@ -557,13 +689,111 @@ class Ev:
             self.sprite = calendar(e["text"])
         elif k == "tnc":
             self.sprite = tnc()
-        elif k == "caption_sw":
-            self.lists = [(to_new(t), list_card([x for _, x in e["items"][:i + 1]])) for i, (t, _) in enumerate(e["items"])]
+        elif k == "kin":
+            self._build_kin()
+        elif k == "stepper":
+            self._build_stepper()
+
+    # ---- kinetic text: stacked lines, each landing on its spoken word
+    def _build_kin(self):
+        e = self.e
+        x, y, al = e["x"], e["y"], e["align"]
+        maxw = min(e["maxw"], (SAFE[2] - x) if al == "l" else (x - SAFE[0]))
+        x = max(x, SAFE[0]) if al == "l" else min(x, SAFE[2])
+        self.lines = []
+        cy = y
+        for t, text, style in e["items"]:
+            img = kin_line(text, style, int(maxw))
+            w, h = _vis(img)
+            cx = x + w / 2 if al == "l" else x - w / 2
+            self.lines.append([to_new(t), img, cx, cy + h / 2, style])
+            cy += h + (6 if style == "lead" else 2)
+        bottom = cy
+        if bottom > SUB_TOP - 20:                         # keep clear of the subtitle zone
+            sh = bottom - (SUB_TOP - 20)
+            for ln in self.lines:
+                ln[3] -= sh
+        top = self.lines[0][3] - _vis(self.lines[0][1])[1] / 2
+        if top < SAFE[1]:
+            for ln in self.lines:
+                ln[3] += SAFE[1] - top
+
+    def _draw_kin(self, cv, T):
+        d_out = self.t1 - T
+        out = clamp(d_out / 0.22)
+        side = 1 if self.e["align"] == "l" else -1
+        for tl0, img, cx, cy, style in self.lines:
+            tl = T - tl0
+            if tl < 0:
+                continue
+            dx = 0.0
+            if style == "lead":
+                x = ease_cubic(clamp(tl / 0.2))
+                s, a, dy = 1.0, x, 26 * (1 - x)
+            else:
+                x = clamp(tl / 0.17)
+                s = 1.45 - 0.45 * ease_cubic(x)
+                if tl > 0.17:
+                    s *= 1 + 0.035 * math.sin((tl - 0.17) * 26) * math.exp(-(tl - 0.17) * 7)
+                a, dy = min(1.0, x * 2.5), 0
+                if style == "red" and tl < 0.6:
+                    dx += math.sin(tl * 70) * 9 * (1 - tl / 0.6)
+            s *= 0.92 + 0.08 * out                         # exit: shrink + fade (never leaves the safe area)
+            w, h = _vis(img)
+            smax = min((SAFE[2] - cx - abs(dx)) / (w / 2), (cx - abs(dx) - SAFE[0]) / (w / 2),
+                       (cy - SAFE[1]) / (h / 2), (SAFE[3] - cy) / (h / 2))
+            place(cv, img, cx + dx, cy + dy, min(s, max(0.5, smax)), min(a, out))
+
+    # ---- how-it-works stepper bar
+    def _build_stepper(self):
+        e = self.e
+        self.chips = [[step_chip(i, l, st) for st in ("todo", "active", "done")] for i, l in enumerate(e["steps"])]
+        ws = [_vis(c[0])[0] for c in self.chips]
+        aw = _vis(arrow())[0]
+        x0, x1 = 672, SAFE[2]
+        tot = sum(ws) + aw * (len(ws) - 1) + 4 * (len(ws) - 1)
+        self.sc = min(1.0, (x1 - x0) / tot)
+        x = x1 - tot * self.sc
+        self.pos = []
+        for i, w in enumerate(ws):
+            self.pos.append(x + w * self.sc / 2)
+            x += w * self.sc
+            if i < len(ws) - 1:
+                self.pos.append(x + 2 * self.sc + aw * self.sc / 2)
+                x += (aw + 4) * self.sc
+        self.times = [to_new(t) for t in e["times"]]
+        self.done3 = to_new(e["done3"])
+        self.y = 112
+
+    def _draw_stepper(self, cv, T):
+        t = T - self.t0
+        out = clamp((self.t1 - T) / 0.25)
+        n = len(self.chips)
+        for i in range(n):
+            ti = 0.12 * i
+            if t < ti:
+                continue
+            nxt = self.times[i + 1] if i + 1 < n else 1e9
+            if i == 2:
+                nxt = min(nxt, self.done3)
+            st = 0 if T < self.times[i] else (1 if T < nxt else 2)
+            s, a, *_ = anim("pop", t - ti, 99)
+            if st == 1:
+                lt = T - self.times[i]
+                s *= (anim("pop", lt, 99)[0] if lt < 0.3 else 1.0) * (1 + 0.025 * math.sin(lt * 2 * math.pi * 1.2))
+            place(cv, self.chips[i][st], self.pos[2 * i], self.y,
+                  safe_s(self.chips[i][st], self.pos[2 * i], self.y, s * self.sc), min(a, out))
+            if i < n - 1 and t > ti + 0.1:
+                place(cv, arrow(), self.pos[2 * i + 1], self.y, self.sc, min(clamp((t - ti - 0.1) / 0.2), out))
 
     def draw(self, cv, T):
         e, k = self.e, self.e["kind"]
         t, d = T - self.t0, self.t1 - self.t0
         x, y = e.get("x", 960), e.get("y", 540)
+        if k == "kin":
+            return self._draw_kin(cv, T)
+        if k == "stepper":
+            return self._draw_stepper(cv, T)
         if self.sprite is not None:
             kind = {"headline": e.get("anim", "pop"), "stamp": "stamp", "tnc": "fade"}.get(k, "pop")
             s, a, dx, dy, _ = anim(kind, t, d)
@@ -574,30 +804,16 @@ class Ev:
                 rot = math.sin(t * 29) * 3
             if e.get("pulse"):
                 s *= 1 + 0.05 * math.sin(t * 2 * math.pi * 2)
-            if k == "step":                      # left-anchored; caption swaps cross-fade quickly
-                x = SAFE[0] - 10 + self.sprite.width / S / 2
-                if e.get("swap"):                # caption change: plain quick fade-in, no pop
-                    s, a = 1.0, min(1.0, t / 0.12)
-                nxt = [o for o in events.E if o["kind"] == "step" and o.get("swap") and abs(o["t0"] - e["t1"]) < 0.3]
-                if nxt:                          # followed by a caption swap: no shrink-out
-                    s = 1.0 if not e.get("swap") and t > 0.28 else s
-                    a = min(a, 1.0) if d - t > 0.1 else min(a, (d - t) / 0.1)
             if k == "data_popup" and t < 0.6:
                 dx += math.sin(t * 70) * 16 * (1 - t / 0.6)
             x, y = safe_xy(self.sprite, x, y)
-            place(cv, self.sprite, x + dx, y + dy, s, a, rot)
-            return
-        if k == "caption_sw":
-            cur, t_on = None, 0
-            for tt, img in self.lists:
-                if T >= tt:
-                    cur, t_on = img, tt
-            if cur is not None:
-                s = 1.0
-                if cur is self.lists[0][1] and T - t_on < 0.3:
-                    s = anim("pop", T - t_on, 99)[0]
-                a2 = anim("pop", t, d)[1]
-                place(cv, cur, 100 + cur.width / S / 2, y + cur.height / S / 2, s, a2)
+            place(cv, self.sprite, x + dx, y + dy, safe_s(self.sprite, x + dx, y + dy, s), a, rot)
+            if k == "price" and e.get("reveal") and T >= to_new(e["reveal"]):
+                lt = T - to_new(e["reveal"])
+                s2 = 1.7 - 0.7 * ease_cubic(clamp(lt / 0.2))
+                s2 *= 1 + 0.06 * math.sin(lt * 2 * math.pi * 1.5) * math.exp(-lt * 1.5) if lt > 0.2 else 1
+                z = e.get("z", 1.0)
+                place(cv, price_big(e["big"], z), x + dx, y + dy + 45 * z * s, s * s2, min(a, clamp(lt / 0.08)))
             return
         dyn = {"spinner": lambda: spinner(t, e["label"]), "progress": lambda: progress(t, e["label"], e["pct"]),
                "clock_ff": lambda: clock_ff(t, e["label"]), "scanme": lambda: scanme(t),
@@ -606,16 +822,37 @@ class Ev:
             s, a, *_ = anim("pop", t, d)
             img = dyn[k]()
             x, y = safe_xy(img, x, y)
+            place(cv, img, x, y, safe_s(img, x, y, s), a)
+        elif k in ("asset", "pulse_asset"):
+            if "box" in e:
+                bx0, by0, bx1, by1 = e["box"]
+                img = asset(e["name"], h=by1 - by0)
+                x, y = (bx0 + bx1) / 2, (by0 + by1) / 2
+            else:
+                img = asset_tile(e["name"], e["h"])
+            s, a, *_ = anim("pop", t, d if not e.get("hold_out") else 99)
+            if k == "pulse_asset":
+                s, a = 1 + 0.14 * math.sin(math.pi * clamp(t / d)), 1.0
             place(cv, img, x, y, s, a)
         elif k == "highlight":
-            x0, y0, x1, y1 = e["box"]
-            a = min(1, t / 0.15, (d - t) / 0.2)
+            box = e["box"]
+            if e.get("layer"):
+                box = layout.map_box(e["layer"], from_new(T), box)
+            x0, y0, x1, y1 = box
+            a = min(1, t / 0.15, (d - t) / 0.2) if not e.get("follow") else min(1, (d - t) / 0.2)
             pulse = 0.5 + 0.5 * math.sin(t * 2 * math.pi * 2.2)
-            pad = 6 + 6 * pulse
-            ov = canvas(W, H) if False else None
+            pad = 6 + 5 * pulse
+            x0, y0 = max(x0 - pad, SAFE[0]), max(y0 - pad, SAFE[1])
+            x1, y1 = min(x1 + pad, SAFE[2] - 4), min(y1 + pad, SAFE[3] - 4)
             d2 = ImageDraw.Draw(cv)
-            d2.rounded_rectangle(((x0 - pad) * S, (y0 - pad) * S, (x1 + pad) * S, (y1 + pad) * S), radius=18 * S,
-                                 outline=(226, 30, 100, int(255 * a)), width=max(3, int(9 * S)))
+            d2.rounded_rectangle((x0 * S, y0 * S, x1 * S, y1 * S), radius=14 * S,
+                                 outline=(226, 30, 100, int(255 * a)), width=max(3, int(7 * S)))
+            if e.get("label"):
+                img = hl_label(e["label"])
+                lw, lh = _vis(img)
+                lx, ly = safe_xy(img, x0 + lw / 2, y0 - lh / 2 + 4)
+                s, a2, *_ = anim("pop", t if not e.get("follow") else 9, d)
+                place(cv, img, lx, ly, s, a2)
         elif k == "hearts":
             hearts(cv, t, d)
         elif k == "endcard":

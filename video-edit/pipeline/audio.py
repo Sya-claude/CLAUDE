@@ -181,7 +181,39 @@ def sfx_scratch():
     return norm((out + tone) * np.minimum(1, (d - t) / 0.05), -12)
 
 
-SFX = dict(pop=sfx_pop, ding=sfx_ding, chime=sfx_chime, whoosh=sfx_whoosh, riser=sfx_riser, typing=sfx_typing,
+def sfx_notif():
+    """phone notification: two quick bright tones"""
+    out = np.zeros(int(0.5 * SR))
+    for i, f in enumerate((1760.0, 2349.3)):
+        b = bell(f, 0.35, 0.12)
+        s = int(i * 0.11 * SR)
+        out[s:s + len(b)] += b[:len(out) - s]
+    return norm(out, -14)
+
+
+def sfx_swish():
+    return norm(sfx_whoosh(0.28), -22)
+
+
+def sfx_tick():
+    t = tt(0.04)
+    return norm(bp(rng.standard_normal(len(t)), 2500, 7000) * env_ad(len(t), 0.0005, 0.006), -26)
+
+
+def sfx_chime_s():
+    out = np.zeros(int(1.0 * SR))
+    for i, f in enumerate((1568.0, 2093.0)):
+        b = bell(f, 0.8, 0.3)
+        s = int(i * 0.07 * SR)
+        out[s:s + len(b)] += b[:len(out) - s]
+    return norm(out, -19)
+
+
+def sfx_whoosh_s():
+    return norm(sfx_whoosh(0.45), -18)
+
+
+SFX = dict(notif=sfx_notif, swish=sfx_swish, tick=sfx_tick, chime_s=sfx_chime_s, whoosh_s=sfx_whoosh_s, pop=sfx_pop, ding=sfx_ding, chime=sfx_chime, whoosh=sfx_whoosh, riser=sfx_riser, typing=sfx_typing,
            glitch=sfx_glitch, ticktock=sfx_ticktock, buzzer=sfx_buzzer, uhoh=sfx_uhoh, thud=sfx_thud, msg=sfx_msg,
            cash=sfx_cash, scratch=sfx_scratch)
 
@@ -315,7 +347,7 @@ def main():
     bgm = bgm / (np.sqrt(np.mean(bgm[bgm != 0] ** 2)) + 1e-9) * db(-24) * duck
 
     fx = np.zeros(N)
-    for name, t in events.S:
+    for name, t in events.sfx_cues():
         add(fx, SFX[name](), to_new(t))
     for name, t in events.S_NEW:
         add(fx, SFX[name](), ENDCARD_START + float(t.split("+")[1]))

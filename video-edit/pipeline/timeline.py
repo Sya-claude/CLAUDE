@@ -13,7 +13,7 @@ FPS = 30
 SEGMENTS = [
     (0.00, 33.85, 1.0),     # skit
     (34.95, 88.90, 1.0),    # cut 1.1s pause @0:33.6
-    (88.90, 96.70, 1.5),    # logo reveal sped up 1.5x (7.8s -> 5.2s)
+    (88.90, 96.70, 2.0),    # logo reveal sped up 2x (7.8s -> 3.9s; +1.85s transition = ~5.75s)
     (96.70, 98.55, 1.0),    # logo -> b-roll transition
     (99.85, 163.40, 1.0),   # cut 1.3s silence after logo
     (164.20, 175.75, 1.0),  # cut 0.8s @2:43
@@ -51,6 +51,17 @@ def to_new(t):
             return acc + (t - a) / sp
         acc += (b - a) / sp
     return acc
+
+
+def from_new(T):
+    """Inverse of to_new for the body (T < BODY_DUR)."""
+    acc = 0.0
+    for a, b, sp in SEGMENTS:
+        L = (b - a) / sp
+        if T < acc + L:
+            return a + (T - acc) * sp
+        acc += L
+    return SEGMENTS[-1][1]
 
 
 if __name__ == "__main__":
