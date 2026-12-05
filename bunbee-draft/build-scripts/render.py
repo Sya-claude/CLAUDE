@@ -710,7 +710,7 @@ def main():
         enc = None
     else:
         enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{ow}x{oh}', '-r', str(FPS), '-i', '-',
-                                '-c:v', 'libx264', '-preset', 'medium', '-crf', '18' if SCALE == 1 else '24', '-pix_fmt', 'yuv420p', OUT], stdin=subprocess.PIPE)
+                                '-c:v', 'libx264', '-preset', ARGS.get('preset', 'medium'), '-crf', ARGS.get('crf', '18') if SCALE == 1 else '24', '-pix_fmt', 'yuv420p', OUT], stdin=subprocess.PIPE)
     cap = cv2.VideoCapture(SRC)
     cur_idx, cur_frame = -1, None
     frozen = None
