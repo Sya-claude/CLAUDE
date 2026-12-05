@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bunbee.co Pitch Storyboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* VOICE work: a shot-by-shot storyboard a client signs off before the edit
+   IDEA an edit-suite storyboard sheet: numbered 16:9 frames on a dark honeycomb, timeline ruler on top
+   PICTURE the proportional timeline of the new cut (sequences, footage side, music mood), then the frames themselves
+   COLOUR fixed night palette from the brand: honey dark ground, Bunbee yellow ink, pink accent
+   TYPE Poppins (matches the video's lettering) + Inter for notes
+   LAYOUT laptop: frame left, notes right per shot; phone: stacked */
+:root{color-scheme:dark;--bg:#17130c;--panel:#221b10;--line:#3a2f19;--ink:#f6efdd;--mute:#b9ad8f;--yel:#ffd23f;--pink:#ec4a8b;--L:#ffd23f;--C:#ec4a8b;--R:#5fc3e4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:800;color:var(--yel);text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,30px);font-weight:700;margin-bottom:14px}
+h3{font-size:20px;font-weight:700}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{max-width:70ch;color:var(--mute);margin:12px 0 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-top:22px}
+.facts div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.facts b{display:block;font:700 24px Poppins,sans-serif;color:var(--yel);white-space:nowrap}
+.facts span{font-size:14px;color:var(--mute)}
+.tl{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.row{display:flex;gap:2px;height:46px;margin-bottom:6px}
+.row a,.row i{display:flex;align-items:center;justify-content:center;border-radius:6px;font:600 13px Poppins,sans-serif;color:#17130c;text-decoration:none;overflow:hidden;white-space:nowrap;padding:0 4px}
+.row.m{height:26px}.row.m i{font:500 12px Inter,sans-serif;color:var(--ink);background:#3a2f19;font-style:normal}
+.row.m i.up{background:#6b5520}.row.m i.cue{background:#2a3b44}
+.ruler{position:relative;height:20px;font-size:13px;color:var(--mute);margin-top:4px}.ruler span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.ruler span:first-child{transform:none}.ruler span:last-child{transform:translateX(-100%)}
+.leg{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px;color:var(--mute)}
+.leg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.nav a{font:600 14px Poppins,sans-serif;color:var(--yel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none}
+.seq{border-top:1px solid var(--line)}
+.seqhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:6px}
+.seqhead .tc{font:600 15px Poppins,sans-serif;color:var(--yel);white-space:nowrap}
+.seqnote{color:var(--mute);max-width:80ch;margin:0 0 18px}
+.shot{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start;margin-bottom:26px}
+.shot figure{margin:0;position:relative}
+.shot img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+.num{position:absolute;left:10px;top:10px;background:var(--yel);color:#17130c;font:800 15px Poppins,sans-serif;border-radius:8px;padding:2px 9px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
+.tag{font:600 13px Poppins,sans-serif;border-radius:999px;padding:3px 11px;white-space:nowrap;background:#3a2f19;color:var(--ink)}
+.tag.pos{color:#17130c;background:var(--c)}
+dl{margin:0;display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:6px 12px;font-size:15px}
+dt{color:var(--mute);font-weight:600}
+dd{margin:0}
+.say{font-style:italic;color:var(--ink)}
+.sync{color:var(--yel);font-weight:600}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.q h3{font-size:17px;color:var(--yel);margin-bottom:6px}
+.q p{margin:0;color:var(--mute);font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 14px Poppins,sans-serif;color:var(--mute)}
+td.t{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--yel)}
+summary{cursor:pointer;font:700 20px Poppins,sans-serif;padding:8px 0}
+.fix{color:var(--mute);font-size:14px}
+ul.spec{margin:0;padding-left:20px;color:var(--mute)}
+ul.spec li{margin-bottom:4px}
+ul.spec b{color:var(--ink)}
+@media(max-width:760px){.shot{grid-template-columns:minmax(0,1fr)}.row a{font-size:11px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Bunbee.co Click &amp; Pay: storyboard video pitching YouTube 16:9</h1>
+  <p class="lede">Storyboard ini untuk semakan sebelum saya buat draf preview. Setiap bingkai di bawah ialah mockup 1920×1080 sebenar menggunakan footage asal, dengan garis biru sebagai panduan margin 5% dan zon sari kata (garis ini tidak muncul dalam video). Masa baharu ialah anggaran selepas jeda dipendekkan.</p>
+  <div class="facts">
+   <div><b>5:54 → ≈5:35</b><span>tempoh asal → anggaran baharu</span></div>
+   <div><b>10 babak</b><span>19 bingkai kunci</span></div>
+   <div><b>1920×1080</b><span>landscape, 30 fps</span></div>
+   <div><b>−14 LUFS</b><span>sasaran mix, true peak ≤ −1 dBTP (asal: −9.5 LUFS, +0.2 dBTP)</span></div>
+  </div>
+  <div class="tl" aria-label="Garis masa video baharu">
+   <div class="row" id="seqrow"></div>
+   <div class="row m" id="musrow"></div>
+   <div class="ruler" id="ruler"></div>
+   <div class="leg"><span style="--c:var(--C)">Footage di tengah</span><span style="--c:var(--L)">Footage ke kiri (grafik kanan)</span><span style="--c:var(--R)">Footage ke kanan (grafik kiri)</span><span style="--c:#6b5520">BGM ceria</span><span style="--c:#3a2f19">BGM skit</span></div>
+  </div>
+  <nav class="nav" id="nav"></nav>
+ </div>
+</header>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Gaya visual</h2>
+  <ul class="spec">
+   <li><b>Latar:</b> coklat madu gelap dengan corak sarang lebah halus. Footage asal ialah potongan menegak berlatar hitam, jadi ia dimasukkan dalam kad bersudut bulat dengan bingkai kuning supaya boleh dialih kiri, tengah atau kanan.</li>
+   <li><b>Teks:</b> Poppins tebal, kuning #FFD23F sebagai warna utama, pink Bunbee #EC4A8B untuk penekanan (promo, amaran). Setiap teks masuk tepat pada perkataan yang disebut (pop + sedikit bounce, 6–8 frame).</li>
+   <li><b>Sari kata:</b> putih, Poppins SemiBold 44 px, latar hitam 60% legap, maksimum dua baris, di zon bawah. Tiada grafik lain masuk ke zon ini.</li>
+   <li><b>Grafik lama:</b> logo Bunbee di bucu kiri atas, kad RM5/RM10, poster promo dan stiker asal tertanam dalam video. Saya crop footage untuk buang kebanyakannya; yang bertindih dengan presenter (stiker hati, emoji, lower third lama) masih kelihatan. Lihat soalan 1.</li>
+  </ul>
+ </div>
+</section>
+
+<main id="shots"></main>
+
+<section class="band seq" id="soalan">
+ <div class="wrap">
+  <h2>Perlu keputusan anda sebelum draf preview</h2>
+  <div class="qs">
+   <div class="q"><h3>1. Footage mentah tanpa grafik?</h3><p>Video asal sudah ada stiker hati, emoji, lower third dan tag "MOBILE TOPUP" yang melekat pada badan presenter. Jika ada fail rakaman asal (sebelum edit), hasilnya lebih bersih. Tanpanya, saya tutup lower third lama dengan yang baharu dan crop sebanyak mungkin.</p></div>
+   <div class="q"><h3>2. Fail logo rasmi</h3><p>Logo telco dan e-wallet akan saya crop daripada video asal (resolusi rendah, ada yang tiada: Celcom, Digi, U Mobile, Tune Talk, Unifi, Yes hanya kecil pada kad lama). Jika ada fail PNG logo rasmi, hantar dan saya guna itu.</p></div>
+   <div class="q"><h3>3. Syarat promo dari poster</h3><p>Dialog sebut "1 hingga 12 Disember 2026" dan "terms and conditions apply". Poster asal pula tulis "10 orang terawal sahaja" dan "caj servis RM0.00". Saya cadang paparkan kedua-duanya di babak 9. Setuju?</p></div>
+   <div class="q"><h3>4. MAE</h3><p>Logo MAE muncul dalam video asal dan poster, tetapi tidak disebut dalam dialog. Kekalkan bersama DuitNow QR, atau buang?</p></div>
+   <div class="q"><h3>5. Ulangan harga di babak promo</h3><p>Klip promo (4:17) mengulang "top-up dari RM5, bil dari RM10". Saya kekalkan sebagai pengenalan promo dengan teks ringkas. Boleh dipotong (jimat ≈7 saat) jika anda mahu lebih padat.</p></div>
+   <div class="q"><h3>6. Rujukan TikTok</h3><p>Pautan TikTok tidak dapat dibuka dari sini (halaman perlukan log masuk/JavaScript). Gaya sync teks-grafik-bunyi di sini dibuat berdasarkan penerangan anda. Jika ada ciri tertentu dari video itu yang anda mahu (jenis font, gaya transisi), beritahu saya.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band seq" id="transkrip">
+ <div class="wrap">
+  <details>
+   <summary>Transkrip bertanda masa (video asal)</summary>
+   <p class="fix">Ditranskripsi dengan Whisper, kemudian dibetulkan nama dan istilah berdasarkan visual video: Bambi.co → Bunbee.co, Cetela Shehera → Siti Nursyahirah (dari lower third asal), Saracom → Celcom, ToonTalk → Tune Talk, Uni5 → Unifi, "TMB Illustrator" → TNB electricity, "innovative" → Indah Water, "qrp, do it now" → DuitNow QR, settle → Setel. Baris bertanda ? ialah tekaan saya; sila semak.</p>
+   <div class="scroll"><table><thead><tr><th>Asal</th><th>Baharu ≈</th><th>Dialog</th></tr></thead><tbody id="tx"></tbody></table></div>
+  </details>
+ </div>
+</section>
+
+<script>
+{
+const seqs=[
+ {id:'s1',n:'Skit: internet perlahan',a:0,b:17,p:'C',m:'skit'},
+ {id:'s2',n:'Skit: 0 MB',a:17,b:36,p:'L',m:'skit'},
+ {id:'s3',n:'Skit: semua tertangguh',a:36,b:59,p:'L',m:'skit'},
+ {id:'s4',n:'Founder',a:59,b:82,p:'C',m:'up'},
+ {id:'s5',n:'Logo',a:82,b:88,p:'C',m:'cue'},
+ {id:'s6',n:'Masalah → penyelesaian',a:88,b:141,p:'R',m:'up'},
+ {id:'s7',n:'Servis & harga',a:141,b:200,p:'L',m:'up'},
+ {id:'s8',n:'Cara guna',a:200,b:253,p:'L',m:'up'},
+ {id:'s9',n:'Promo',a:253,b:313,p:'L',m:'up'},
+ {id:'s10',n:'Penutup + QR',a:313,b:335,p:'C',m:'up'}];
+const TOT=335;
+const col={L:'var(--L)',C:'var(--C)',R:'var(--R)'};
+const fmt=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+document.getElementById('seqrow').innerHTML=seqs.map((s,i)=>`<a href="#${s.id}" style="flex:${s.b-s.a};background:${col[s.p]}" title="${s.n} ${fmt(s.a)}–${fmt(s.b)}">${i+1}</a>`).join('');
+const mus=[['Lo-fi tegang + glitch',0,59,''],['Upbeat ukulele/pop',59,82,'up'],['Chime',82,88,'cue'],['Upbeat (diduck −14 dB bawah suara)',88,253,'up'],['Upbeat + riser promo',253,313,'up'],['Outro hangat',313,335,'up']];
+document.getElementById('musrow').innerHTML=mus.map(m=>`<i class="${m[3]}" style="flex:${m[2]-m[1]}">${m[0]}</i>`).join('');
+document.getElementById('nav').innerHTML=seqs.map((s,i)=>`<a href="#${s.id}">${i+1}. ${s.n}</a>`).join('')+'<a href="#soalan">Soalan</a><a href="#transkrip">Transkrip</a>';
+
+document.getElementById('ruler').innerHTML=[0,60,120,180,240,300,TOT].map(t=>`<span style="left:${t/TOT*100}%">${fmt(t)}</span>`).join('');
+const POS={C:'Tengah',L:'Kiri',R:'Kanan'};
+const shots=[
+ {seq:0,img:1,nt:'0:00',st:'0:00',p:'C',cam:'Wide, statik. Zoom in perlahan 100→106% sepanjang 8 s.',say:'Finally, I have some time to complete my assignment. Hopefully, I can finish everything tonight.',gfx:'Tiada grafik: biar skit bernafas. Logo kecil Bunbee muncul di bucu atas kanan selepas 1 s (kekal sepanjang video, 60% legap).',snd:'BGM lo-fi santai masuk dari 0:00, −22 LUFS di bawah suara.'},
+ {seq:0,img:2,nt:'0:08',st:'0:08',p:'L',cam:'Footage slide ke kiri pada "slow". Zoom in 110% pada "Come on, please work!".',say:'Wait, why is my internet so slow? Come on, please work! Seriously? Still loading?',gfx:'<span class="sync">"slow"</span> → spinner kuning berputar + "Loading…". <span class="sync">"Still loading?"</span> → teks "Why so slow?!" bergegar 3 frame.',snd:'Glitch pendek (0.3 s) pada spinner masuk; BGM tersekat-sekat (stutter) 1 s.'},
+ {seq:1,img:3,nt:'0:18',st:'0:20',p:'L',cam:'Punch-in ke muka 125% pada "Oh my god". Kekal hingga pop-up keluar.',say:'Oh my god, I have been waiting for so long, but nothing is happening. Oh no, I think I have run out of mobile data.',gfx:'<span class="sync">"run out of mobile data"</span> → pop-up putih "0 MB Left" dengan ikon amaran pink, masuk dengan scale 80→100% + shake.',snd:'Bunyi notifikasi telefon tepat pada pop-up. BGM turun −6 dB 1 s untuk punch.'},
+ {seq:2,img:4,nt:'0:31',st:'0:35',p:'L',cam:'Zoom out ke 110% untuk konteks meja dan laptop.',say:'Why does this always happen when I have so many things to do? I have assignment to submit, message to reply to, and I just remembered that I haven\'t paid my electric bill either.',gfx:'Checklist kanan: setiap baris masuk ikut sebutan <span class="sync">"assignment"</span>, <span class="sync">"message"</span>, <span class="sync">"electric bill"</span>; kotak kosong bergoyang (belum selesai).',snd:'"Tick" lembut setiap baris masuk.'},
+ {seq:2,img:5,nt:'0:51',st:'0:55',p:'C',cam:'Kembali ke tengah, slow push-in ke muka 120%. Jeda 1.2 s selepas soalan dikekalkan.',say:'I don\'t want to go out just to purchase a top-up or pay my bills. Is there a simpler and more convenient way to do everything?',gfx:'<span class="sync">"simpler"</span> → "Is there a simpler way?" kuning besar di kiri, ditaip perkataan demi perkataan.',snd:'BGM skit fade out pada hujung soalan; whoosh ke babak founder.'},
+ {seq:3,img:6,nt:'0:59',st:'1:06',p:'C',cam:'Tengah, medium shot. Zoom 100→104% perlahan.',say:'Hello everyone, my name is Siti Nursyahirah and I am the founder of Bunbee.co Click & Pay.',gfx:'<span class="sync">"my name is"</span> → lower third kuning "Siti Nursyahirah" + pita pink "Founder, Bunbee.co Click &amp; Pay" (menutup lower third lama). Keluar selepas 4 s.',snd:'BGM upbeat masuk pada "Hello". Chime kecil pada lower third.'},
+ {seq:3,img:7,nt:'1:07',st:'1:14',p:'R',cam:'Footage slide ke kanan.',say:'We are a business that provides mobile top-up and bill payment service. Our goal is to make everyday payments easier, more convenient and affordable for everyone, especially students and busy individuals.',gfx:'<span class="sync">"mobile top-up"</span>, <span class="sync">"bill payment"</span> → tajuk 2 baris. <span class="sync">"easier"</span>, <span class="sync">"convenient"</span>, <span class="sync">"affordable"</span> → 3 pil kuning masuk satu-satu. <span class="sync">"students"</span> → pil keempat "Students &amp; busy people".',snd:'Pop lembut setiap pil.'},
+ {seq:4,img:8,nt:'1:22',st:'1:30',p:'C',cam:'Animasi logo asal (lebah + Bunbee.co + Click &amp; Pay), dipendekkan dari 10 s ke 5.5 s.',say:'Your bills, your top-up, made easy with Bunbee.co. (sebutan pertama sahaja; ulangan dibuang)',gfx:'Logo reveal asal di tengah; tagline kuning muncul di bawah logo.',snd:'Chime lembut + sparkle pada logo; BGM naik ke penuh 2 s kemudian turun.'},
+ {seq:5,img:9,nt:'1:28',st:'1:40',p:'R',cam:'Footage taip-laptop ke kanan. Potong jeda antara ayat.',say:'Life can get pretty busy, especially when you are a student… Imagine being able to manage these payments without leaving your home. No travelling, no waiting in long queues and no need to carry cash.',gfx:'<span class="sync">"no travelling"</span>, <span class="sync">"no queues"</span>, <span class="sync">"no cash"</span> → tiga baris dengan pangkah pink. <span class="sync">"smartphone… WhatsApp"</span> → pil "Just your phone + WhatsApp".',snd:'Swipe ringan setiap baris.'},
+ {seq:6,img:10,nt:'2:23',st:'2:36',p:'L',cam:'Presenter ke kiri. Zoom in 108% pada "5 ringgit".',say:'At Bunbee.co Click & Pay, you can purchase mobile top-ups starting from as low as RM5. We support various telecommunications providers including Celcom, Digi, U Mobile, Tune Talk, Unifi and Yes.',gfx:'<span class="sync">"RM5"</span> → kad "Top-Up from RM5" masuk dengan bounce. Logo telco muncul satu-satu tepat pada setiap nama (Celcom 2:36 … Yes 2:43).',snd:'Chime pada harga; "tik" kecil setiap logo.'},
+ {seq:6,img:11,nt:'2:44',st:'3:00',p:'R',cam:'Presenter tukar ke kanan (whip pan pendek).',say:'Besides mobile top-ups, we also offer bill payment services including TNB electricity bills and Indah Water bills, with a minimum payment of only RM10.',gfx:'Kad "Bill Payments from RM10" di kiri. <span class="sync">"TNB"</span>, <span class="sync">"Indah Water"</span> → pil masuk. "Internet" dan "Phone" dari poster asal masuk bersama.',snd:'Chime pada "RM10".'},
+ {seq:6,img:12,nt:'2:56',st:'3:11',p:'C',cam:'Tengah, zoom out ke 100% supaya logo boleh mengelilingi.',say:'And when it comes to payment, we have got you covered. We accept DuitNow QR and various e-wallets including Touch \'n Go eWallet, Setel, GrabPay, ShopeePay and Boost. Simply choose the payment method that works best for you.',gfx:'Logo e-wallet pop di kiri dan kanan ikut sebutan (DuitNow, TNG, Setel, GrabPay, ShopeePay, Boost). Mockup ini guna label teks; versi draf guna logo sebenar.',snd:'Pop setiap logo, makin tinggi pitch.'},
+ {seq:7,img:13,nt:'3:26',st:'3:43',p:'L',cam:'Presenter kiri, screenshot WhatsApp kanan (dibesarkan 2×).',say:'Now, let me show you how easy it is to use our service. First, contact us through WhatsApp and tell us which service you need.',gfx:'Bar 4 langkah di atas: <b>WhatsApp Us → Confirm &amp; Pay → We Process It → Get Your Receipt</b>. Langkah aktif menyala kuning. Kotak highlight kuning pada mesej yang disebut dalam screenshot.',snd:'Bunyi mesej WhatsApp dihantar pada langkah 1.'},
+ {seq:7,img:14,nt:'4:04',st:'4:25',p:'L',cam:'Sama. Langkah 2 (3:43), 3 (3:51), 4 (4:05) menyala ikut sebutan; screenshot bertukar ke QR bayaran, kemudian resit.',say:'Once your transaction is successful, we will send you a confirmation receipt through WhatsApp. And that\'s it: simple, convenient and hassle-free.',gfx:'Highlight pada resit. <span class="sync">"simple, convenient and hassle-free"</span> → presenter kembali ke tengah, 3 perkataan muncul satu-satu.',snd:'Ka-ching lembut pada resit. Jeda 0.8 s sebelum promo dikekalkan.'},
+ {seq:8,img:15,nt:'4:17',st:'4:38',p:'C',cam:'Tengah, punch-in 112% pada "Hi guys".',say:'Hi guys, looking for affordable mobile top-ups and convenient bill payment services? At Bunbee.co Click & Pay, mobile top-ups start from only RM5 and bill payments from RM10.',gfx:'"Top-Up from RM5" kiri, "Bills from RM10" kanan, masuk ikut sebutan.',snd:'Riser pendek ke "But wait".'},
+ {seq:8,img:16,nt:'4:31',st:'4:53',p:'L',cam:'"But wait": zoom in pantas 120% kemudian kembali. Presenter ke kiri.',say:'But wait, we have something for you! Enjoy RM1 off your mobile top-up and RM3 off your bill payment with our special December promotion.',gfx:'<span class="sync">"one ringgit"</span> → kad "RM1 OFF Top-Up". <span class="sync">"three ringgit"</span> → kad "RM3 OFF Bill Payment". <span class="sync">"December"</span> → pil pink "December Promo".',snd:'Record scratch / stop pada "But wait"; chime besar pada setiap kad harga.'},
+ {seq:8,img:17,nt:'4:58',st:'5:19',p:'L',cam:'Zoom in ringan pada "hurry up".',say:'Why pay more when you can save with Bunbee.co? But hurry up, this promotion is only available for a limited time, from 1st to 12th December 2026. Do not miss this opportunity, contact us through WhatsApp and enjoy your savings today. Terms and conditions apply.',gfx:'<span class="sync">"1st to 12th December"</span> → "1 – 12 Dec 2026" besar. Pil "First 10 customers only" dan "Service charge RM0.00" (dari poster, menunggu kelulusan). "Terms &amp; conditions apply." kecil.',snd:'Detik jam pada tarikh.'},
+ {seq:9,img:18,nt:'5:16',st:'5:39',p:'R',cam:'Screenshot maklum balas pelanggan sebenar (dari video asal) kiri, presenter kanan.',say:'Your trust and satisfaction mean everything to us. Every successful transaction motivates us to serve you better. Thank you for trusting and supporting our small business.',gfx:'"Thank you for your trust" kuning di tengah.',snd:'BGM beralih ke outro hangat.'},
+ {seq:9,img:19,nt:'5:27',st:'baharu',p:'C',cam:'Kad penutup statik 4 s + fade 0.5 s.',say:'(tiada dialog)',gfx:'Logo Bunbee.co + QR WhatsApp asal (disahkan boleh diimbas: wa.me/message/R6WNC34YQ34BH1) + "Scan to WhatsApp us" + 011-7524 1819. QR ≥ 520 px tinggi, tiada animasi semasa 4 s.',snd:'Chime akhir, BGM fade out.'}
+];
+document.getElementById('shots').innerHTML=seqs.map((s,si)=>`<section class="band seq" id="${s.id}"><div class="wrap">
+ <div class="seqhead"><h2>${si+1}. ${s.n}</h2><span class="tc">≈${fmt(s.a)}–${fmt(s.b)}</span></div>
+ ${shots.map((x,i)=>[x,i]).filter(([x])=>x.seq===si).map(([x,i])=>`<article class="shot">
+  <figure><img src="img/s${String(x.img).padStart(2,'0')}_sm.jpg" alt="Bingkai ${i+1}" loading="lazy" width="960" height="540"><span class="num">${i+1}</span></figure>
+  <div><div class="meta"><span class="tag pos" style="--c:${col[x.p]}">${POS[x.p]}</span><span class="tag">Baharu ≈${x.nt}</span><span class="tag">Asal ${x.st}</span></div>
+  <dl><dt>Dialog</dt><dd class="say">${x.say}</dd><dt>Kamera</dt><dd>${x.cam}</dd><dt>Grafik</dt><dd>${x.gfx}</dd><dt>Audio</dt><dd>${x.snd}</dd></dl></div>
+ </article>`).join('')}
+</div></section>`).join('');
+
+const tx=[
+['0:00','0:00','Finally, I have some time to complete my assignment.'],
+['0:04','0:04','Hopefully, I can finish everything tonight.'],
+['0:08','0:08','Wait, why is my internet so slow?'],
+['0:12','0:11','Come on, please work!'],
+['0:16','0:15','Seriously? Still loading?'],
+['0:19','0:17','Oh my god, I have been waiting for so long, but nothing is happening.'],
+['0:28','0:25','Oh no, I think I have run out of mobile data.'],
+['0:35','0:31','Why does this always happen when I have so many things to do?'],
+['0:40','0:36','I have assignment to submit, message to reply to, and I just remembered that I haven\'t paid my electric bill either.'],
+['0:50','0:46','I don\'t want to go out just to purchase a top-up or pay my bills.'],
+['0:55','0:51','Is there a simpler and more convenient way to do everything?'],
+['1:05','0:59','Hello everyone, my name is Siti Nursyahirah and I am the founder of Bunbee.co Click & Pay.'],
+['1:13','1:06','We are a business that provides mobile top-up and bill payment service.'],
+['1:18','1:11','Our goal is to make everyday payments easier, more convenient and affordable for everyone, especially students and busy individuals.'],
+['1:29','1:22','Your bills, your top-up, made easy with Bunbee.co. (diulang 2×; versi baharu guna sekali)'],
+['1:40','1:28','Life can get pretty busy, especially when you are a student.'],
+['1:46','1:33','Between attending classes, completing assignments, and managing daily expenses, (?)'],
+['1:51','1:38','even simple tasks like buying mobile top-ups or paying bills can become stressful.'],
+['1:59','1:45','Imagine being able to manage these payments without leaving your home.'],
+['2:05','1:50','No travelling, no waiting in long queues and no need to carry cash.'],
+['2:11','1:55','All you need is your smartphone and a simple WhatsApp message.'],
+['2:15','2:00','At Bunbee.co Click & Pay, we believe that every customer deserves friendly service, transparent pricing and a convenient payment experience,'],
+['2:23','2:08','because we understand that your time and money are very valuable. (?)'],
+['2:32','2:16','So, what services do we offer?'],
+['2:35','2:19','At Bunbee.co Click & Pay, you can purchase mobile top-ups starting from as low as RM5.'],
+['2:44','2:28','We support various telecommunications providers, including Celcom, Digi, U Mobile, Tune Talk, Unifi and Yes.'],
+['3:00','2:44','Besides mobile top-ups, we also offer bill payment services, including TNB electricity bills and Indah Water bills, with a minimum payment of only RM10.'],
+['3:11','2:55','And when it comes to payment, we have got you covered. We accept DuitNow QR and various e-wallets, including Touch \'n Go eWallet, Setel, GrabPay, ShopeePay and Boost.'],
+['3:30','3:14','Simply choose the payment method that works best for you.'],
+['3:37','3:20','Now, let me show you how easy it is to use our service.'],
+['3:43','3:26','First, contact us through WhatsApp and tell us which service you need.'],
+['3:50','3:32','For mobile top-ups, simply provide your mobile number, telecommunications provider and preferred top-up amount.'],
+['3:58','3:40','For bill payment, just provide your bill details.'],
+['4:02','3:44','Next, confirm your order and make your payment using your preferred payment method.'],
+['4:09','3:51','Once we receive your payment, we will process your transaction.'],
+['4:15','3:55','We will carefully check your details before completing the transaction to ensure that your payment is processed correctly.'],
+['4:24','4:05','Once your transaction is successful, we will send you a confirmation receipt through WhatsApp.'],
+['4:31','4:12','And that\'s it: simple, convenient and hassle-free. (?)'],
+['4:37','4:17','Hi guys, looking for affordable mobile top-ups and convenient bill payment services?'],
+['4:44','4:24','At Bunbee.co Click & Pay, mobile top-ups start from only RM5 and bill payments from RM10.'],
+['4:52','4:32','But wait, we have something for you! Enjoy RM1 off your mobile top-up and RM3 off your bill payment with our special December promotion.'],
+['5:10','4:50','Why pay more when you can save with Bunbee.co?'],
+['5:13','4:53','But hurry up, this promotion is only available for a limited time, from 1st to 12th December 2026.'],
+['5:25','5:05','Do not miss this opportunity, contact us through WhatsApp and enjoy your savings today.'],
+['5:34','5:13','Terms and conditions apply.'],
+['5:39','5:16','Your trust and satisfaction mean everything to us.'],
+['5:42','5:20','Every successful transaction motivates us to serve you better.'],
+['5:48','5:25','Thank you for trusting and supporting our small business.']];
+document.getElementById('tx').innerHTML=tx.map(r=>`<tr><td class="t">${r[0]}</td><td class="t">${r[1]}</td><td>${r[2].replace(/&/g,'&amp;')}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
