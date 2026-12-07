@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rentak 4 — Story Frames</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root{
+    --cream:#F4EDE2; --cream2:#EFE5D6; --sand:#E3D4BE; --champagne:#C9AE86;
+    --gold:#B08F62; --brown:#6E5643; --ink:#4A3A2E;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#d9d0c4}
+  body{font-family:'Jost',sans-serif;color:var(--ink)}
+  .slide{
+    position:relative;width:1080px;height:1920px;overflow:hidden;
+    background:
+      radial-gradient(1200px 900px at 50% 18%, #F8F3EA 0%, rgba(248,243,234,0) 70%),
+      radial-gradient(900px 700px at 50% 100%, var(--cream2) 0%, rgba(239,229,214,0) 70%),
+      var(--cream);
+    margin:0 auto 40px;
+  }
+  /* soft paper grain */
+  .slide::before{content:"";position:absolute;inset:0;opacity:.18;pointer-events:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .36  0 0 0 0 .28  0 0 0 .35 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");}
+  .stage{position:absolute;inset:0;transform-origin:50% 0}
+  .tt .stage{transform:translate(-36px,34px) scale(.80)}  /* TikTok: keep clear of right rail & caption */
+
+  .label{position:absolute;left:0;right:0;text-align:center;font-weight:300;
+    letter-spacing:.42em;font-size:22px;text-transform:uppercase;color:var(--brown)}
+  .rule{position:absolute;left:50%;height:1px;background:var(--champagne);transform:translateX(-50%)}
+  .diamond{position:absolute;left:50%;width:12px;height:12px;border:1px solid var(--gold);transform:translateX(-50%) rotate(45deg)}
+
+  .serif{font-family:'Cormorant Garamond',serif}
+  .title{position:absolute;left:0;right:0;text-align:center;font-family:'Cormorant Garamond',serif;
+    font-style:italic;font-weight:400;color:var(--ink);letter-spacing:.005em}
+
+  .arch{position:absolute;overflow:hidden;border-radius:999px 999px 6px 6px;background:var(--sand)}
+  .arch img,.frame img{width:100%;height:100%;object-fit:cover;display:block}
+  .archline{position:absolute;border:1.5px solid var(--champagne);border-radius:999px 999px 10px 10px;pointer-events:none}
+  .frame{position:absolute;overflow:hidden;border-radius:6px;background:var(--sand);
+    box-shadow:0 18px 40px -22px rgba(74,58,46,.45)}
+  .frame::after,.arch::after{content:"";position:absolute;inset:0;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);border-radius:inherit}
+  .num{position:absolute;font-family:'Cormorant Garamond',serif;font-weight:400;color:var(--champagne);opacity:.55}
+  .small{position:absolute;left:0;right:0;text-align:center;font-weight:300;font-size:26px;letter-spacing:.08em;color:var(--brown)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const C = [
+  { key:'malay', n:'01', name:'Malay', local:'Melayu', title:'Grace in Every Step',
+    line:'Gentle hands, timeless batik',
+    hero:'malay_1.jpg', heroPos:'50% 62%', hz:1.05, cPos:'50% 60%', a:'malay_2.jpg', aPos:'45% 42%', az:1.25, b:'malay_batik.jpg', bPos:'40% 50%', bz:1 },
+  { key:'chinese', n:'02', name:'Chinese', local:'Cina', title:'Where Fans Bloom',
+    line:'Poise, patience and the art of the fan',
+    hero:'chinese_3.jpg', heroPos:'40% 55%', hz:1.02, cPos:'42% 55%', a:'chinese_1.jpg', aPos:'15% 58%', az:1.7, b:'chinese_2.jpg', bPos:'45% 60%', bz:1.45 },
+  { key:'indian', n:'03', name:'Indian', local:'India', title:'The Spirit of Rhythm',
+    line:'Every beat, a celebration',
+    hero:'indian_1.jpg', heroPos:'55% 52%', hz:1.08, cPos:'50% 55%', a:'indian_3.jpg', aPos:'48% 28%', az:1.1, b:'indian_2.jpg', bPos:'50% 62%', bz:1.35 },
+  { key:'borneo', n:'04', name:'Sabah & Sarawak', local:'Borneo', title:'Wings of Borneo',
+    line:'Soaring like the eagle, rooted in the land',
+    hero:'borneo_1.jpg', heroPos:'42% 72%', hz:1.3, cPos:'36% 68%', a:'borneo_2.jpg', aPos:'45% 66%', az:1.6, b:'borneo_3.jpg', bPos:'50% 66%', bz:1.5 },
+];
+const img = (f,pos,z=1)=>`<img src="img/${f}" style="object-position:${pos};transform:scale(${z});transform-origin:${pos}">`;
+
+function cover(){
+  const w=196,h=520,gap=24,x0=(1080-(w*4+gap*3))/2;
+  let arches='';
+  C.forEach((c,i)=>{
+    const x=x0+i*(w+gap);
+    arches+=`<div class="arch" style="left:${x}px;top:760px;width:${w}px;height:${h}px">${img(c.hero,c.cPos,1.15)}</div>
+      <div class="archline" style="left:${x-9}px;top:751px;width:${w+18}px;height:${h+18}px"></div>
+      <div class="label" style="left:${x-20}px;right:auto;width:${w+40}px;top:1312px;font-size:17px;letter-spacing:.28em">${c.name}</div>`;
+  });
+  return `<div class="stage">
+    <div class="label" style="top:250px">Rentak 4 &nbsp;·&nbsp; Cultural Showcase</div>
+    <div class="rule" style="top:300px;width:90px"></div>
+    <div class="title" style="top:360px;font-size:118px;line-height:1.02">Four Cultures,<br>One Rhythm</div>
+    <div class="small" style="top:640px;font-style:normal">a celebration of heritage in motion</div>
+    ${arches}
+    <div class="diamond" style="top:1420px"></div>
+    <div class="small serif" style="top:1462px;font-size:34px;font-style:italic;letter-spacing:.02em">Malay · Chinese · Indian · Sabah &amp; Sarawak</div>
+  </div>`;
+}
+
+function culture(c){
+  return `<div class="stage">
+    <div class="label" style="top:150px">${c.n} &nbsp;/&nbsp; 04 &nbsp;&nbsp;·&nbsp;&nbsp; Rentak 4</div>
+    <div class="arch" style="left:140px;top:228px;width:800px;height:900px">${img(c.hero,c.heroPos,c.hz)}</div>
+    <div class="archline" style="left:124px;top:212px;width:832px;height:932px"></div>
+    <div class="label" style="top:1188px;font-size:21px">${c.name} &nbsp;—&nbsp; ${c.local}</div>
+    <div class="title" style="top:1226px;font-size:92px">${c.title}</div>
+    <div class="rule" style="top:1370px;width:60px;margin-left:-70px"></div>
+    <div class="diamond" style="top:1364px"></div>
+    <div class="rule" style="top:1370px;width:60px;margin-left:70px"></div>
+    <div class="frame" style="left:140px;top:1418px;width:385px;height:300px">${img(c.a,c.aPos,c.az)}</div>
+    <div class="frame" style="left:555px;top:1418px;width:385px;height:300px">${img(c.b,c.bPos,c.bz)}</div>
+    <div class="small serif" style="top:1748px;font-size:32px;font-style:italic;letter-spacing:.01em">${c.line}</div>
+  </div>`;
+}
+
+function closing(){
+  const w=330,h=440, pos=[[195,330],[555,330],[195,820],[555,820]];
+  let g='';
+  C.forEach((c,i)=>{
+    const [x,y]=pos[i];
+    g+=`<div class="arch" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${img(c.hero,c.heroPos,c.hz*1.1)}</div>
+        <div class="label" style="left:${x}px;right:auto;width:${w}px;top:${y+h+16}px;font-size:16px;letter-spacing:.3em">${c.name}</div>`;
+  });
+  return `<div class="stage">
+    <div class="label" style="top:220px">Rentak 4</div>
+    <div class="rule" style="top:268px;width:90px"></div>
+    ${g}
+    <div class="title" style="top:1340px;font-size:104px;line-height:1.05">One rhythm,<br>many roots.</div>
+    <div class="diamond" style="top:1592px"></div>
+    <div class="small" style="top:1630px;letter-spacing:.32em;text-transform:uppercase;font-size:22px">Terima kasih &nbsp;·&nbsp; Thank you</div>
+  </div>`;
+}
+
+const q=new URLSearchParams(location.search);
+const mode=q.get('mode')||'ig';
+const only=q.has('slide')?+q.get('slide'):null;
+const slides=[cover(),...C.map(culture),closing()];
+document.getElementById('root').innerHTML=slides.map((s,i)=>
+  (only===null||only===i)?`<section class="slide ${mode}" id="s${i}">${s}</section>`:'').join('');
+</script>
+</body>
+</html>
