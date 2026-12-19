@@ -1,0 +1,635 @@
+"""Bunbee.co Click & Pay awareness ad (plan: ../BUNBEE_AWARENESS_PLAN.md).
+
+usage: python3 make_video.py <frames_out> [t1 t2 ...]
+Facts come only from the original Bunbee video transcript. No Bunbee logo file yet,
+so the name is set in type; payment methods are shown by name, not logo.
+"""
+import math
+import os
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ASSETS = os.path.join(HERE, "..", "assets")
+OUT = sys.argv[1]
+os.makedirs(OUT, exist_ok=True)
+
+W, H = 720, 1280
+FPS = 24
+DUR = 33.0
+
+FD = "/usr/share/fonts/opentype/inter/"
+def F(name, size):
+    return ImageFont.truetype(FD + name, size)
+
+F_HOOK = F("InterDisplay-Bold.otf", 54)
+F_BRAND = F("InterDisplay-Bold.otf", 96)
+F_TAG = F("InterDisplay-SemiBold.otf", 34)
+F_SUBT = F("Inter-Medium.otf", 26)
+F_CHIP = F("Inter-SemiBold.otf", 26)
+F_PRICE_S = F("Inter-SemiBold.otf", 28)
+F_PRICE_B = F("InterDisplay-Bold.otf", 92)
+F_CARD = F("InterDisplay-SemiBold.otf", 40)
+F_PILL = F("Inter-SemiBold.otf", 26)
+F_CHAT = F("Inter-Medium.otf", 21)
+F_CHATH = F("Inter-SemiBold.otf", 22)
+F_SMALL = F("Inter-Medium.otf", 20)
+F_NOTE_T = F("Inter-SemiBold.otf", 22)
+F_NOTE_B = F("Inter-Regular.otf", 20)
+F_CLOCK = F("InterDisplay-Medium.otf", 84)
+F_HEAD = F("InterDisplay-SemiBold.otf", 56)
+F_CTA = F("InterDisplay-Bold.otf", 34)
+
+PINK = (255, 95, 162)
+PINK_HI = (255, 150, 196)
+HONEY = (255, 196, 61)
+GLOW = (255, 140, 190)
+WHITE = (255, 255, 255)
+
+
+# ---------------------------------------------------------------- helpers
+def clamp(v, a=0.0, b=1.0):
+    return max(a, min(b, v))
+
+
+def prog(t, a, b):
+    return clamp((t - a) / (b - a))
+
+
+def lerp(a, b, p):
+    return a + (b - a) * p
+
+
+def ease_io(p):
+    return 4 * p ** 3 if p < 0.5 else 1 - (-2 * p + 2) ** 3 / 2
+
+
+def ease_out(p):
+    return 1 - (1 - p) ** 3
+
+
+def ease_back(p):
+    c = 1.6
+    return 1 + (c + 1) * (p - 1) ** 3 + c * (p - 1) ** 2
+
+
+def inout(t, a, b, fi=0.4, fo=0.35):
+    """1 while inside [a, b], eased in/out at the edges."""
+    return ease_out(prog(t, a, a + fi)) * (1 - ease_io(prog(t, b - fo, b)))
+
+
+def with_alpha(img, a):
+    if a >= 0.999:
+        return img
+    r = img.copy()
+    r.putalpha(r.getchannel("A").point(lambda v: int(v * max(a, 0))))
+    return r
+
+
+def composite(canvas, sprite, cx, cy):
+    w, h = sprite.size
+    x0, y0 = int(round(cx - w / 2)), int(round(cy - h / 2))
+    ix0, iy0, ix1, iy1 = max(x0, 0), max(y0, 0), min(x0 + w, W), min(y0 + h, H)
+    if ix1 > ix0 and iy1 > iy0:
+        canvas.alpha_composite(sprite.crop((ix0 - x0, iy0 - y0, ix1 - x0, iy1 - y0)), (ix0, iy0))
+
+
+def scaled(img, s):
+    if abs(s - 1) < 0.01:
+        return img
+    return img.resize((max(1, int(img.width * s)), max(1, int(img.height * s))), Image.BICUBIC)
+
+
+def rr_mask(size, r, s=4):
+    w, h = size
+    m = Image.new("L", (w * s, h * s), 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, w * s - 1, h * s - 1), r * s, fill=255)
+    return m.resize((w, h), Image.LANCZOS)
+
+
+def perspective_coeffs(dst, src):
+    A, B = [], []
+    for (x, y), (X, Y) in zip(dst, src):
+        A.append([x, y, 1, 0, 0, 0, -X * x, -X * y]); B.append(X)
+        A.append([0, 0, 0, x, y, 1, -Y * x, -Y * y]); B.append(Y)
+    return list(np.linalg.solve(np.array(A, float), np.array(B, float)))
+
+
+def tilt(img, k):
+    if abs(k) < 0.02:
+        return img
+    w, h = img.size
+    s, d = 0.09 * abs(k), 0.11 * abs(k)
+    if k > 0:
+        dst = [(0, 0), (w * (1 - s), h * d), (w * (1 - s), h * (1 - d)), (0, h)]
+    else:
+        dst = [(w * s, h * d), (w, 0), (w, h), (w * s, h * (1 - d))]
+    return img.transform(img.size, Image.PERSPECTIVE,
+                         perspective_coeffs(dst, [(0, 0), (w, 0), (w, h), (0, h)]), Image.BICUBIC)
+
+
+def text_img(txt, font, col, shadow=True):
+    bb = font.getbbox(txt)
+    pad = 24
+    im = Image.new("RGBA", (bb[2] + 2 * pad, bb[3] + 2 * pad), (0, 0, 0, 0))
+    if shadow:
+        sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sh).text((pad, pad + 3), txt, font=font, fill=(0, 0, 0, 150))
+        im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
+    ImageDraw.Draw(im).text((pad, pad), txt, font=font, fill=col)
+    return im
+
+
+def pill(text, font, fill, outline, pad_x=26, h=None, text_col=WHITE, glow_col=None):
+    bb = font.getbbox(text)
+    w = bb[2] - bb[0] + 2 * pad_x
+    h = h or int(font.size * 1.9)
+    s = 3
+    im = Image.new("RGBA", (w * s, h * s), (0, 0, 0, 0))
+    ImageDraw.Draw(im).rounded_rectangle((0, 0, w * s - 1, h * s - 1), h * s // 2, fill=fill, outline=outline, width=2 * s)
+    im = im.resize((w, h), Image.LANCZOS)
+    ImageDraw.Draw(im).text((w / 2, h / 2), text, font=font, fill=text_col, anchor="mm")
+    out = Image.new("RGBA", (w + 70, h + 70), (0, 0, 0, 0))
+    if glow_col:
+        gl = Image.new("RGBA", out.size, (0, 0, 0, 0))
+        ImageDraw.Draw(gl).rounded_rectangle((35, 35, 35 + w, 35 + h), h // 2, fill=glow_col)
+        out.alpha_composite(gl.filter(ImageFilter.GaussianBlur(14)))
+    out.alpha_composite(im, (35, 35))
+    return out
+
+
+def ripple(canvas, x, y, p, rmax=50):
+    if p <= 0 or p >= 1:
+        return
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    r = 10 + rmax * ease_out(p)
+    d.ellipse((x - r, y - r, x + r, y + r), outline=(255, 255, 255, int(210 * (1 - p))), width=3)
+    dot = 15 * (1 - 0.3 * p)
+    d.ellipse((x - dot, y - dot, x + dot, y + dot), fill=(255, 255, 255, int(170 * (1 - p) ** 0.5)))
+    canvas.alpha_composite(lay)
+
+
+# ---------------------------------------------------------------- background
+def make_bg():
+    yy, xx = np.mgrid[0:H, 0:W].astype(float)
+    d = np.sqrt(((xx - W * 0.5) / W) ** 2 + ((yy - H * 0.45) / H) ** 2)
+    t = np.clip(d / 0.8, 0, 1)[..., None]
+    img = np.array([46, 16, 52]) * (1 - t) + np.array([6, 3, 12]) * t
+    key = np.exp(-(((xx - W * 0.85) / (W * 0.5)) ** 2 + ((yy + H * 0.02) / (H * 0.32)) ** 2))[..., None]
+    img = img + key * np.array([110, 40, 80]) * 0.45
+    warm = np.exp(-(((xx - W * 0.1) / (W * 0.5)) ** 2 + ((yy - H * 1.05) / (H * 0.3)) ** 2))[..., None]
+    img = img + warm * np.array([90, 60, 10]) * 0.35
+    return Image.fromarray(np.clip(img, 0, 255).astype("uint8")).convert("RGBA")
+
+
+BG = make_bg()
+
+
+def hex_layer():
+    """very faint honeycomb, the only decoration."""
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    r = 46
+    for row in range(-1, 18):
+        for col in range(-1, 10):
+            cx = col * r * 1.732 + (row % 2) * r * 0.866
+            cy = row * r * 1.5
+            pts = [(cx + r * math.cos(math.radians(60 * k + 30)), cy + r * math.sin(math.radians(60 * k + 30))) for k in range(6)]
+            d.polygon(pts, outline=(255, 180, 210, 16))
+    return lay
+
+
+HEX = hex_layer()
+
+# ---------------------------------------------------------------- logos
+def load_logo(path, whiten=False):
+    im = Image.open(path).convert("RGB")
+    if whiten:  # lift the grey tile tint to white
+        a = np.array(im).astype(int)
+        m = (a.min(2) > 215) & ((a.max(2) - a.min(2)) < 14)
+        a[m] = 255
+        im = Image.fromarray(a.astype("uint8"))
+    return im.convert("RGBA")
+
+
+HD = os.path.join(ASSETS, "logos_hd")
+EX = os.path.join(ASSETS, "logos_extra")
+TELCO = [load_logo(os.path.join(HD, "06_celcom_hd.png")), load_logo(os.path.join(HD, "07_digi_hd.png")),
+         load_logo(os.path.join(HD, "03_umobile_hd.png")), load_logo(os.path.join(HD, "04_tunetalk_hd.png")),
+         load_logo(os.path.join(EX, "unifi.png")), load_logo(os.path.join(HD, "09_yes_hd.png"))]
+TELCO = [t.resize((300, int(300 * t.height / t.width)), Image.LANCZOS) for t in TELCO]
+BILLS = [load_logo(os.path.join(EX, "tnb.png"), whiten=True), load_logo(os.path.join(EX, "indahwater.png"), whiten=True)]
+BILLS = [b.resize((360, int(360 * b.height / b.width)), Image.LANCZOS) for b in BILLS]
+
+
+def panel(src, w, glow=1.0, k=0.0, blur=0.0, alpha=1.0, h=None):
+    w = max(8, int(round(w)))
+    h = h or max(8, int(round(w * src.height / src.width)))
+    r = max(4, int(min(w, h) * 0.08))
+    card = src.resize((w, h), Image.LANCZOS)
+    card.putalpha(rr_mask((w, h), r))
+    pad = int(max(w, h) * 0.22) + 8
+    S = Image.new("RGBA", (w + 2 * pad, h + 2 * pad), (0, 0, 0, 0))
+    sh = Image.new("RGBA", S.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle((pad, pad + h * 0.08, pad + w, pad + h * 1.08), r, fill=(0, 0, 0, int(160 * glow)))
+    S.alpha_composite(sh.filter(ImageFilter.GaussianBlur(max(2, h * 0.08))))
+    gl = Image.new("RGBA", S.size, (0, 0, 0, 0))
+    ImageDraw.Draw(gl).rounded_rectangle((pad - 2, pad - 2, pad + w + 1, pad + h + 1), r + 2,
+                                        outline=GLOW + (int(255 * glow),), width=max(2, min(w, h) // 36))
+    S.alpha_composite(gl.filter(ImageFilter.GaussianBlur(max(2, min(w, h) * 0.05))))
+    S.alpha_composite(card, (pad, pad))
+    sm = Image.linear_gradient("L").resize((w, h)).point(lambda v: int(max(0, 1 - v / 255 / 0.45) * 40 * glow))
+    sheen = Image.new("RGBA", (w, h), (255, 255, 255, 0))
+    sheen.putalpha(Image.composite(sm, Image.new("L", (w, h), 0), rr_mask((w, h), r)))
+    S.alpha_composite(sheen, (pad, pad))
+    ImageDraw.Draw(S).rounded_rectangle((pad, pad, pad + w - 1, pad + h - 1), r, outline=(255, 230, 240, int(190 * glow)), width=1)
+    S = tilt(S, k)
+    if blur > 0.3:
+        S = S.filter(ImageFilter.GaussianBlur(blur))
+    return with_alpha(S, alpha)
+
+
+# ---------------------------------------------------------------- phone (drawn)
+PW, PH = 400, 820
+
+
+def phone_frame(screen):
+    ph = Image.new("RGBA", (PW, PH), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ph)
+    d.rounded_rectangle((0, 0, PW - 1, PH - 1), 52, fill=(14, 12, 18, 255))
+    d.rounded_rectangle((1, 1, PW - 2, PH - 2), 51, outline=(200, 120, 160, 255), width=2)
+    sc = screen.copy()
+    sc.putalpha(rr_mask(sc.size, 40))
+    ph.alpha_composite(sc, (14, 14))
+    d = ImageDraw.Draw(ph)
+    d.rounded_rectangle((PW / 2 - 50, 26, PW / 2 + 50, 50), 12, fill=(0, 0, 0, 255))   # camera notch
+    return ph
+
+
+SW, SHh = PW - 28, PH - 28
+PHONE_GLOW = Image.new("RGBA", (PW + 200, PH + 200), (0, 0, 0, 0))
+ImageDraw.Draw(PHONE_GLOW).rounded_rectangle((100, 100, PW + 100, PH + 100), 52, fill=(255, 90, 160, 90))
+PHONE_GLOW = PHONE_GLOW.filter(ImageFilter.GaussianBlur(46))
+
+
+def lock_screen(t):
+    """S1: dark lock screen with two notifications sliding in."""
+    sc = Image.new("RGBA", (SW, SHh), (0, 0, 0, 255))
+    g = Image.linear_gradient("L").resize((SW, SHh))
+    sc = Image.composite(Image.new("RGBA", (SW, SHh), (20, 10, 28, 255)), Image.new("RGBA", (SW, SHh), (58, 22, 60, 255)), g)
+    d = ImageDraw.Draw(sc)
+    d.text((SW / 2, 150), "11:47", font=F_CLOCK, fill=(255, 255, 255, 235), anchor="mm")
+    d.text((SW / 2, 210), "Tuesday", font=F_SMALL, fill=(255, 255, 255, 170), anchor="mm")
+    for i, (title, body, icon, t0) in enumerate([("Mobile data", "0 MB left", "data", 0.7),
+                                                ("Electricity bill", "Not paid yet", "bolt", 1.5)]):
+        p = ease_back(prog(t, t0, t0 + 0.5))
+        if p <= 0:
+            continue
+        cw, chh = SW - 36, 92
+        card = Image.new("RGBA", (cw, chh), (0, 0, 0, 0))
+        cd = ImageDraw.Draw(card)
+        cd.rounded_rectangle((0, 0, cw - 1, chh - 1), 22, fill=(255, 255, 255, 225))
+        cd.ellipse((16, 20, 68, 72), fill=PINK + (255,) if icon == "data" else HONEY + (255,))
+        if icon == "data":   # signal bars
+            for k in range(4):
+                bh = 8 + k * 7
+                cd.rectangle((27 + k * 8, 60 - bh, 32 + k * 8, 60), fill=(255, 255, 255, 255 if k < 1 else 110))
+        else:                # lightning bolt
+            cd.polygon([(46, 27), (31, 49), (42, 49), (37, 66), (55, 41), (44, 41), (50, 27)], fill=(255, 255, 255, 255))
+        cd.text((84, 24), title, font=F_NOTE_T, fill=(20, 20, 24, 255))
+        cd.text((84, 52), body, font=F_NOTE_B, fill=(200, 30, 80, 255) if i == 0 else (90, 90, 100, 255))
+        y = 300 + i * 108
+        x = 18 + (1 - p) * 60
+        sc.alpha_composite(with_alpha(card, clamp(p * 1.2)), (int(x), y))
+    return sc
+
+
+CHAT_MSGS = [  # (time, side, text)  side: 'me' customer, 'bb' Bunbee
+    (25.25, "me", "Hi! I need a mobile top-up."),
+    (25.75, "bb", "Sure! Send your number, provider and amount."),
+    (26.3, "bb", "Please confirm your order and make your payment."),
+    (27.3, "bb", "Payment received. Processing now..."),
+    (28.2, "bb", "Done! Here is your confirmation receipt."),
+]
+
+
+def wrap(text, font, maxw):
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        nxt = (cur + " " + w).strip()
+        if font.getlength(nxt) <= maxw:
+            cur = nxt
+        else:
+            lines.append(cur); cur = w
+    lines.append(cur)
+    return lines
+
+
+def chat_screen(t):
+    sc = Image.new("RGBA", (SW, SHh), (236, 229, 221, 255))
+    d = ImageDraw.Draw(sc)
+    d.rectangle((0, 0, SW, 120), fill=(18, 110, 90, 255))
+    d.ellipse((22, 56, 70, 104), fill=PINK + (255,))
+    d.text((46, 80), "B", font=F_CHATH, fill=WHITE, anchor="mm")
+    d.text((84, 66), "Bunbee.co Click & Pay", font=F_CHATH, fill=WHITE)
+    d.text((84, 92), "online", font=F_SMALL, fill=(210, 240, 230, 255))
+    y = 140
+    shown = [m for m in CHAT_MSGS if t >= m[0]]
+    blocks = []
+    for (t0, side, text) in shown:
+        lines = wrap(text, F_CHAT, SW * 0.68)
+        bw = int(max(F_CHAT.getlength(l) for l in lines)) + 32
+        bh = len(lines) * 28 + 22
+        if t0 == 28.2:
+            bh += 96
+        blocks.append((t0, side, lines, bw, bh))
+    total = sum(b[4] + 12 for b in blocks)
+    y = max(140, SHh - 30 - total)   # newest at the bottom, scroll up
+    for t0, side, lines, bw, bh in blocks:
+        p = ease_back(prog(t, t0, t0 + 0.35))
+        b = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
+        bd = ImageDraw.Draw(b)
+        bd.rounded_rectangle((0, 0, bw - 1, bh - 1), 16, fill=(217, 253, 211, 255) if side == "me" else (255, 255, 255, 255))
+        for i, l in enumerate(lines):
+            bd.text((16, 11 + i * 28), l, font=F_CHAT, fill=(25, 25, 30, 255))
+        if t0 == 28.2:   # tiny receipt card
+            ry = len(lines) * 28 + 18
+            bd.rounded_rectangle((16, ry, bw - 16, ry + 80), 10, fill=(248, 246, 250, 255), outline=(220, 210, 225, 255))
+            bd.text((30, ry + 12), "RECEIPT", font=F_SMALL, fill=PINK + (255,))
+            for k in range(2):
+                bd.rounded_rectangle((30, ry + 44 + k * 16, bw - 60 - k * 50, ry + 52 + k * 16), 4, fill=(205, 200, 210, 255))
+            bd.ellipse((bw - 58, ry + 26, bw - 26, ry + 58), fill=(40, 170, 110, 255))
+            bd.line((bw - 50, ry + 42, bw - 44, ry + 49, bw - 33, ry + 35), fill=WHITE, width=4)
+        b = scaled(b, lerp(0.6, 1.0, clamp(p)))
+        x = SW - b.width - 16 if side == "me" else 16
+        sc.alpha_composite(with_alpha(b, clamp(p * 1.5)), (int(x), int(y + (bh - b.height) / 2)))
+        y += bh + 12
+    return sc
+
+
+# ---------------------------------------------------------------- static sprites
+HOOK = [text_img("Out of data?", F_HOOK, WHITE), text_img("Bills not paid yet?", F_HOOK, PINK_HI)]
+BRAND = text_img("Bunbee.co", F_BRAND, WHITE)
+BRAND_SMALL = scaled(BRAND, 0.5)
+CLICKPAY = pill("Click & Pay", F_TAG, PINK + (255,), (255, 200, 225, 255), pad_x=34, glow_col=(255, 90, 160, 150))
+SUBT = text_img("Mobile top-ups & bill payments", F_SUBT, (255, 225, 238, 255))
+
+
+def chip(text):
+    return pill(text, F_CHIP, (60, 18, 50, 230), (255, 150, 196, 230), glow_col=(255, 90, 160, 90))
+
+
+CHIPS = [(chip("Mobile Top-up"), 7.0, 11.8), (chip("Bill Payment"), 12.0, 15.8), (chip("Pay your way"), 20.0, 24.8)]
+
+
+def price_tag(small, big):
+    s_im = text_img(small, F_PRICE_S, (255, 230, 240, 255), shadow=False)
+    b_im = text_img(big, F_PRICE_B, HONEY + (255,), shadow=False)
+    w = max(s_im.width, b_im.width) + 40
+    h = s_im.height + b_im.height - 30
+    out = Image.new("RGBA", (w + 80, h + 80), (0, 0, 0, 0))
+    gl = Image.new("RGBA", out.size, (0, 0, 0, 0))
+    ImageDraw.Draw(gl).rounded_rectangle((40, 40, 40 + w, 40 + h), 34, fill=(255, 196, 61, 70))
+    out.alpha_composite(gl.filter(ImageFilter.GaussianBlur(20)))
+    body = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(body).rounded_rectangle((0, 0, w - 1, h - 1), 30, fill=(40, 14, 36, 235), outline=HONEY + (255,), width=2)
+    out.alpha_composite(body, (40, 40))
+    out.alpha_composite(s_im, (40 + (w - s_im.width) // 2, 40 - 8))
+    out.alpha_composite(b_im, (40 + (w - b_im.width) // 2, 40 + s_im.height - 40))
+    return out
+
+
+TAG_TOPUP = price_tag("Top-ups from", "RM5")
+TAG_BILL = price_tag("Bill payments from", "RM10")
+
+
+def no_card(word):
+    w, h = 470, 96
+    s = 2
+    im = Image.new("RGBA", (w * s, h * s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, w * s - 1, h * s - 1), 26 * s, fill=(50, 16, 44, 225), outline=(255, 150, 196, 220), width=2 * s)
+    cx, cy, r = 56 * s, h * s / 2, 28 * s
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=PINK + (255,))
+    k = 11 * s
+    d.line((cx - k, cy - k, cx + k, cy + k), fill=WHITE, width=5 * s)
+    d.line((cx - k, cy + k, cx + k, cy - k), fill=WHITE, width=5 * s)
+    im = im.resize((w, h), Image.LANCZOS)
+    ImageDraw.Draw(im).text((104, h / 2), word, font=F_CARD, fill=WHITE, anchor="lm")
+    out = Image.new("RGBA", (w + 60, h + 60), (0, 0, 0, 0))
+    gl = Image.new("RGBA", out.size, (0, 0, 0, 0))
+    ImageDraw.Draw(gl).rounded_rectangle((30, 30, 30 + w, 30 + h), 26, fill=(255, 90, 160, 70))
+    out.alpha_composite(gl.filter(ImageFilter.GaussianBlur(14)))
+    out.alpha_composite(im, (30, 30))
+    return out
+
+
+NO_CARDS = [no_card("No traveling"), no_card("No queues"), no_card("No cash")]
+SMARTPHONE = text_img("All you need is your smartphone", F_SUBT, (255, 225, 238, 255))
+SMARTPHONE2 = text_img("and a simple WhatsApp message.", F_SUBT, (255, 225, 238, 255))
+
+PAY = ["DuitNow QR", "MAE", "Touch 'n Go eWallet", "Setel", "GrabPay", "ShopeePay", "Boost"]
+PAY_IMG = [pill(p, F_PILL, (255, 255, 255, 245), (255, 170, 205, 255), text_col=(40, 14, 36, 255),
+                glow_col=(255, 120, 180, 110), h=60) for p in PAY]
+
+STEPS = ["Step 1 · WhatsApp us", "Step 2 · Confirm & pay", "Step 3 · We process it", "Step 4 · Receipt on WhatsApp"]
+STEP_T = [25.0, 26.2, 27.2, 28.1]
+STEP_IMG = [pill(s, F_CHIP, PINK + (240,), (255, 200, 225, 255), glow_col=(255, 90, 160, 120)) for s in STEPS]
+
+HEAD = [text_img("Simple.", F_HEAD, WHITE), text_img("Convenient.", F_HEAD, WHITE), text_img("Hassle-free.", F_HEAD, PINK_HI)]
+CTA = pill("WhatsApp Us", F_CTA, PINK + (255,), (255, 210, 230, 255), pad_x=60, h=92, glow_col=(255, 90, 160, 170))
+CTA_SUB = text_img("Mobile top-ups & bill payments", F_SMALL, (255, 215, 232, 255), shadow=False)
+
+
+# ---------------------------------------------------------------- scenes
+def scene_hook(c, t):
+    a = 1 - ease_io(prog(t, 3.5, 4.1))
+    if a <= 0:
+        return
+    s = lerp(0.96, 1.0, ease_out(prog(t, 0, 2.5))) * lerp(1, 1.15, ease_io(prog(t, 3.5, 4.1)))
+    ph = phone_frame(lock_screen(t))
+    composite(c, with_alpha(scaled(PHONE_GLOW, s), a * 0.8), W / 2, 760)
+    composite(c, with_alpha(scaled(ph, s), a), W / 2, 760)
+    # little buzz when a notification lands
+    for j, t0 in enumerate((0.9, 1.7)):
+        p = ease_out(prog(t, t0 + 0.2, t0 + 0.6))
+        if p > 0:
+            composite(c, with_alpha(HOOK[j], p * a), W / 2, 150 + j * 74 + 18 * (1 - p))
+
+
+def scene_brand(c, t):
+    a = inout(t, 4.0, 7.2, 0.5, 0.4)
+    if a <= 0:
+        return
+    p = ease_out(prog(t, 4.0, 4.8))
+    # light sweep behind the name
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    r = lerp(40, 330, p)
+    ImageDraw.Draw(lay).ellipse((W / 2 - r, 560 - r * 0.45, W / 2 + r, 560 + r * 0.45), fill=(255, 110, 170, int(110 * a)))
+    c.alpha_composite(lay.filter(ImageFilter.GaussianBlur(60)))
+    composite(c, with_alpha(scaled(BRAND, lerp(0.85, 1.0, p)), a * p), W / 2, 560)
+    q = ease_back(prog(t, 4.6, 5.2))
+    if q > 0:
+        composite(c, with_alpha(scaled(CLICKPAY, max(0.2, q)), a * clamp(q)), W / 2, 680)
+    q2 = ease_out(prog(t, 5.2, 5.7))
+    if q2 > 0:
+        composite(c, with_alpha(SUBT, a * q2), W / 2, 772 + 14 * (1 - q2))
+
+
+def chips(c, t):
+    for im, a, b in CHIPS:
+        p = inout(t, a, b, 0.35, 0.3)
+        if p > 0:
+            composite(c, with_alpha(im, p), W / 2, 118 + 14 * (1 - p))
+
+
+TELCO_POS = [(170, 400), (360, 380), (550, 400), (170, 590), (360, 570), (550, 590)]
+
+
+def scene_topup(c, t):
+    if not 7.0 <= t < 12.1:
+        return
+    for i, (x, y) in enumerate(TELCO_POS):
+        p = ease_out(prog(t, 7.3 + i * 0.13, 8.1 + i * 0.13))
+        q = ease_io(prog(t, 11.3 + i * 0.03, 11.9 + i * 0.03))
+        if p <= 0 or q >= 1:
+            continue
+        bob = 6 * math.sin(t * 1.7 + i)
+        cx, cy = lerp(W / 2, x, p), lerp(560, y + bob, p)
+        cy -= 120 * q
+        k = (x - W / 2) / 380 * (1 - q)
+        composite(c, panel(TELCO[i], lerp(60, 170, p), glow=p, k=k, alpha=clamp(p * 1.4) * (1 - q)), cx, cy)
+    p = ease_back(prog(t, 9.0, 9.5))
+    q = ease_io(prog(t, 11.4, 11.9))
+    if p > 0 and q < 1:
+        composite(c, with_alpha(scaled(TAG_TOPUP, max(0.3, p)), clamp(p) * (1 - q)), W / 2, 850 + 40 * q)
+
+
+def scene_bill(c, t):
+    if not 12.0 <= t < 16.1:
+        return
+    for i, x in enumerate((205, 515)):
+        p = ease_out(prog(t, 12.3 + i * 0.25, 13.0 + i * 0.25))
+        q = ease_io(prog(t, 15.3 + i * 0.05, 15.9 + i * 0.05))
+        if p <= 0 or q >= 1:
+            continue
+        bob = 6 * math.sin(t * 1.6 + i * 2)
+        composite(c, panel(BILLS[i], lerp(80, 270, p), glow=p, k=(-0.35 if i == 0 else 0.35) * p,
+                           alpha=clamp(p * 1.4) * (1 - q)), lerp(W / 2, x, p), 470 + bob - 120 * q)
+    p = ease_back(prog(t, 13.6, 14.1))
+    q = ease_io(prog(t, 15.4, 15.9))
+    if p > 0 and q < 1:
+        composite(c, with_alpha(scaled(TAG_BILL, max(0.3, p)), clamp(p) * (1 - q)), W / 2, 760 + 40 * q)
+
+
+def scene_nos(c, t):
+    if not 16.0 <= t < 20.2:
+        return
+    q = ease_io(prog(t, 19.6, 20.1))
+    for i, im in enumerate(NO_CARDS):
+        p = ease_back(prog(t, 16.2 + i * 0.5, 16.7 + i * 0.5))
+        if p <= 0:
+            continue
+        x = lerp(W + 300, W / 2, clamp(p)) if p < 1 else W / 2
+        composite(c, with_alpha(scaled(im, 1 + 0.06 * (p - clamp(p))), clamp(p) * (1 - q)), x, 380 + i * 130 - 60 * q)
+    p = ease_out(prog(t, 18.0, 18.5))
+    if p > 0:
+        composite(c, with_alpha(SMARTPHONE, p * (1 - q)), W / 2, 820 + 12 * (1 - p))
+    p = ease_out(prog(t, 18.3, 18.8))
+    if p > 0:
+        composite(c, with_alpha(SMARTPHONE2, p * (1 - q)), W / 2, 862 + 12 * (1 - p))
+
+
+PAY_ROWS = [[0, 1], [2], [3, 4], [5, 6]]
+
+
+def scene_pay(c, t):
+    if not 20.0 <= t < 25.1:
+        return
+    q = ease_io(prog(t, 24.4, 25.0))
+    focus = int((t - 21.3) / 0.45) if 21.3 <= t < 24.45 else -1
+    order = 0
+    for r, row in enumerate(PAY_ROWS):
+        widths = [PAY_IMG[i].width - 70 for i in row]
+        total = sum(widths) + 22 * (len(row) - 1)
+        x = W / 2 - total / 2
+        for i, w in zip(row, widths):
+            cx = x + w / 2
+            x += w + 22
+            p = ease_back(prog(t, 20.25 + order * 0.12, 20.75 + order * 0.12))
+            order += 1
+            if p <= 0:
+                continue
+            hl = 1.0 if focus % 7 == i else 0.0
+            im = scaled(PAY_IMG[i], max(0.3, p) * (1 + 0.1 * hl))
+            bob = 4 * math.sin(t * 1.8 + i)
+            y = 400 + r * 115 + bob - 40 * q
+            if hl and p >= 0.9:
+                g = Image.new("RGBA", (im.width, im.height), (0, 0, 0, 0))
+                ImageDraw.Draw(g).rounded_rectangle((28, 28, im.width - 28, im.height - 28), 30, fill=(255, 110, 175, 160))
+                composite(c, g.filter(ImageFilter.GaussianBlur(16)), cx, y)
+            composite(c, with_alpha(im, clamp(p) * (1 - q)), cx, y)
+
+
+def scene_chat(c, t):
+    a = inout(t, 24.9, 29.3, 0.45, 0.4)
+    if a <= 0:
+        return
+    s = 0.95
+    ph = phone_frame(chat_screen(t))
+    y = lerp(1300, 730, ease_out(prog(t, 24.9, 25.5)))
+    composite(c, with_alpha(scaled(PHONE_GLOW, s), a * 0.8), W / 2, y)
+    composite(c, with_alpha(scaled(ph, s), a), W / 2, y)
+    for i, t0 in enumerate(STEP_T):
+        nxt = STEP_T[i + 1] if i + 1 < len(STEP_T) else 29.3
+        p = inout(t, t0, nxt, 0.3, 0.2)
+        if p > 0:
+            composite(c, with_alpha(STEP_IMG[i], a * p), W / 2, 200 + 14 * (1 - p))
+
+
+def scene_end(c, t):
+    if t < 29.2:
+        return
+    p = ease_out(prog(t, 29.3, 29.9))
+    composite(c, with_alpha(BRAND_SMALL, p), W / 2, 230 + 12 * (1 - p))
+    for j in range(3):
+        q = ease_out(prog(t, 29.7 + j * 0.45, 30.3 + j * 0.45))
+        if q > 0:
+            composite(c, with_alpha(HEAD[j], q), W / 2, 420 + j * 80 + 18 * (1 - q))
+    q = ease_back(prog(t, 31.2, 31.8))
+    if q > 0:
+        hit = math.sin(math.pi * prog(t, 32.0, 32.5))
+        composite(c, with_alpha(scaled(CTA, max(0.3, q) * (1 + 0.04 * hit)), clamp(q)), W / 2, 820)
+        composite(c, with_alpha(CTA_SUB, clamp(q)), W / 2, 920)
+    ripple(c, W / 2 + 60, 830, prog(t, 31.95, 32.7), 60)
+
+
+def frame(t):
+    c = BG.copy()
+    c.alpha_composite(with_alpha(HEX, 0.6 + 0.4 * math.sin(t * 0.6)))
+    scene_hook(c, t)
+    scene_brand(c, t)
+    chips(c, t)
+    scene_topup(c, t)
+    scene_bill(c, t)
+    scene_nos(c, t)
+    scene_pay(c, t)
+    scene_chat(c, t)
+    scene_end(c, t)
+    if t < 0.5:
+        c = Image.blend(Image.new("RGBA", (W, H), (0, 0, 0, 255)), c, t / 0.5)
+    return c.convert("RGB")
+
+
+if __name__ == "__main__":
+    only = [float(a) for a in sys.argv[2:]]
+    if only:
+        for t in only:
+            frame(t).save(os.path.join(OUT, f"t{t:05.2f}.png"))
+    else:
+        start, step = int(os.environ.get("START", 0)), int(os.environ.get("STEP", 1))
+        for n in range(start, int(DUR * FPS), step):
+            frame(n / FPS).save(os.path.join(OUT, f"f{n:04d}.png"))
