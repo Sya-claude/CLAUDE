@@ -43,11 +43,15 @@ F_CLOCK = F("InterDisplay-Medium.otf", 84)
 F_HEAD = F("InterDisplay-SemiBold.otf", 56)
 F_CTA = F("InterDisplay-Bold.otf", 34)
 
-PINK = (255, 95, 162)
-PINK_HI = (255, 150, 196)
-HONEY = (255, 196, 61)
-GLOW = (255, 140, 190)
+# palette sampled from the Bunbee.co TikTok posting-schedule poster
+PINK = (233, 76, 140)          # hot pink banners
+PINK_HI = (214, 60, 128)       # pink text on light backgrounds
+PURPLE = (150, 92, 205)        # accent
+HONEY = (255, 205, 80)
+GLOW = (236, 120, 190)
 WHITE = (255, 255, 255)
+INK = (63, 44, 40)             # dark brown text
+INK2 = (110, 80, 92)
 
 
 # ---------------------------------------------------------------- helpers
@@ -136,8 +140,8 @@ def text_img(txt, font, col, shadow=True):
     pad = 24
     im = Image.new("RGBA", (bb[2] + 2 * pad, bb[3] + 2 * pad), (0, 0, 0, 0))
     if shadow:
-        sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
-        ImageDraw.Draw(sh).text((pad, pad + 3), txt, font=font, fill=(0, 0, 0, 150))
+        sh = Image.new("RGBA", im.size, (255, 255, 255, 0))
+        ImageDraw.Draw(sh).text((pad, pad + 3), txt, font=font, fill=(255, 255, 255, 200))
         im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
     ImageDraw.Draw(im).text((pad, pad), txt, font=font, fill=col)
     return im
@@ -154,7 +158,7 @@ def pill(text, font, fill, outline, pad_x=26, h=None, text_col=WHITE, glow_col=N
     ImageDraw.Draw(im).text((w / 2, h / 2), text, font=font, fill=text_col, anchor="mm")
     out = Image.new("RGBA", (w + 70, h + 70), (0, 0, 0, 0))
     if glow_col:
-        gl = Image.new("RGBA", out.size, (0, 0, 0, 0))
+        gl = Image.new("RGBA", out.size, (233, 76, 140, 0))
         ImageDraw.Draw(gl).rounded_rectangle((35, 35, 35 + w, 35 + h), h // 2, fill=glow_col)
         out.alpha_composite(gl.filter(ImageFilter.GaussianBlur(14)))
     out.alpha_composite(im, (35, 35))
@@ -175,14 +179,18 @@ def ripple(canvas, x, y, p, rmax=50):
 
 # ---------------------------------------------------------------- background
 def make_bg():
+    """pastel pink -> lavender with soft sky-blue and pink clouds, like the poster."""
     yy, xx = np.mgrid[0:H, 0:W].astype(float)
-    d = np.sqrt(((xx - W * 0.5) / W) ** 2 + ((yy - H * 0.45) / H) ** 2)
-    t = np.clip(d / 0.8, 0, 1)[..., None]
-    img = np.array([46, 16, 52]) * (1 - t) + np.array([6, 3, 12]) * t
-    key = np.exp(-(((xx - W * 0.85) / (W * 0.5)) ** 2 + ((yy + H * 0.02) / (H * 0.32)) ** 2))[..., None]
-    img = img + key * np.array([110, 40, 80]) * 0.45
-    warm = np.exp(-(((xx - W * 0.1) / (W * 0.5)) ** 2 + ((yy - H * 1.05) / (H * 0.3)) ** 2))[..., None]
-    img = img + warm * np.array([90, 60, 10]) * 0.35
+    t = (yy / H)[..., None]
+    img = np.array([252, 228, 240]) * (1 - t) + np.array([238, 222, 248]) * t
+    def blob(cx, cy, rx, ry, col, k):
+        m = np.exp(-(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2))[..., None]
+        return m * (np.array(col) - img) * k
+    img = img + blob(W * 0.15, H * 0.18, W * 0.45, H * 0.16, (200, 232, 250), 0.85)
+    img = img + blob(W * 0.95, H * 0.55, W * 0.40, H * 0.20, (205, 228, 250), 0.75)
+    img = img + blob(W * 0.85, H * 0.08, W * 0.45, H * 0.15, (246, 200, 222), 0.8)
+    img = img + blob(W * 0.10, H * 0.88, W * 0.55, H * 0.18, (244, 205, 226), 0.8)
+    img = img + blob(W * 0.60, H * 1.02, W * 0.55, H * 0.12, (222, 205, 245), 0.7)
     return Image.fromarray(np.clip(img, 0, 255).astype("uint8")).convert("RGBA")
 
 
@@ -190,7 +198,7 @@ BG = make_bg()
 
 
 def hex_layer():
-    """very faint honeycomb, the only decoration."""
+    """honeycomb clusters in two corners + a very faint honeycomb texture."""
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
     r = 46
@@ -199,7 +207,15 @@ def hex_layer():
             cx = col * r * 1.732 + (row % 2) * r * 0.866
             cy = row * r * 1.5
             pts = [(cx + r * math.cos(math.radians(60 * k + 30)), cy + r * math.sin(math.radians(60 * k + 30))) for k in range(6)]
-            d.polygon(pts, outline=(255, 180, 210, 16))
+            d.polygon(pts, outline=(233, 76, 140, 14))
+    def comb(cx, cy, rr):
+        pts = [(cx + rr * math.cos(math.radians(60 * k + 30)), cy + rr * math.sin(math.radians(60 * k + 30))) for k in range(6)]
+        d.polygon(pts, fill=(255, 232, 160, 150), outline=(250, 200, 80, 230), width=4)
+    rr = 34
+    for dx, dy in ((0, 0), (1, 0), (0.5, 1), (1.5, 1)):
+        comb(W - 115 + dx * rr * 1.75, 40 + dy * rr * 1.5, rr)
+    for dx, dy in ((0, 0), (1, 0), (0.5, -1)):
+        comb(30 + dx * rr * 1.75, H - 40 + dy * rr * 1.5, rr)
     return lay
 
 
@@ -245,10 +261,10 @@ def panel(src, w, glow=1.0, k=0.0, blur=0.0, alpha=1.0, h=None):
     card.putalpha(rr_mask((w, h), r))
     pad = int(max(w, h) * 0.22) + 8
     S = Image.new("RGBA", (w + 2 * pad, h + 2 * pad), (0, 0, 0, 0))
-    sh = Image.new("RGBA", S.size, (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle((pad, pad + h * 0.08, pad + w, pad + h * 1.08), r, fill=(0, 0, 0, int(160 * glow)))
+    sh = Image.new("RGBA", S.size, (120, 50, 100, 0))
+    ImageDraw.Draw(sh).rounded_rectangle((pad, pad + h * 0.08, pad + w, pad + h * 1.08), r, fill=(120, 50, 100, int(90 * glow)))
     S.alpha_composite(sh.filter(ImageFilter.GaussianBlur(max(2, h * 0.08))))
-    gl = Image.new("RGBA", S.size, (0, 0, 0, 0))
+    gl = Image.new("RGBA", S.size, GLOW + (0,))
     ImageDraw.Draw(gl).rounded_rectangle((pad - 2, pad - 2, pad + w + 1, pad + h + 1), r + 2,
                                         outline=GLOW + (int(255 * glow),), width=max(2, min(w, h) // 36))
     S.alpha_composite(gl.filter(ImageFilter.GaussianBlur(max(2, min(w, h) * 0.05))))
@@ -282,8 +298,8 @@ def phone_frame(screen):
 
 
 SW, SHh = PW - 28, PH - 28
-PHONE_GLOW = Image.new("RGBA", (PW + 200, PH + 200), (0, 0, 0, 0))
-ImageDraw.Draw(PHONE_GLOW).rounded_rectangle((100, 100, PW + 100, PH + 100), 52, fill=(255, 90, 160, 90))
+PHONE_GLOW = Image.new("RGBA", (PW + 200, PH + 200), (190, 110, 220, 0))
+ImageDraw.Draw(PHONE_GLOW).rounded_rectangle((100, 100, PW + 100, PH + 100), 52, fill=(190, 110, 220, 110))
 PHONE_GLOW = PHONE_GLOW.filter(ImageFilter.GaussianBlur(46))
 
 
@@ -383,19 +399,19 @@ def chat_screen(t):
 
 
 # ---------------------------------------------------------------- static sprites
-HOOK = [text_img("Out of data?", F_HOOK, WHITE), text_img("Bills not paid yet?", F_HOOK, PINK_HI)]
-BRAND = text_img("Bunbee.co", F_BRAND, WHITE)
+HOOK = [text_img("Out of data?", F_HOOK, INK), text_img("Bills not paid yet?", F_HOOK, PINK_HI)]
+BRAND = text_img("Bunbee.co", F_BRAND, INK)
 BRAND_SMALL = scaled(BRAND, 0.5)
-CLICKPAY = pill("Click & Pay", F_TAG, PINK + (255,), (255, 200, 225, 255), pad_x=34, glow_col=(255, 90, 160, 150))
-SUBT = text_img("Mobile top-ups & bill payments", F_SUBT, (255, 225, 238, 255))
+CLICKPAY = pill("Click & Pay", F_TAG, PINK + (255,), (255, 255, 255, 255), pad_x=34, glow_col=(233, 76, 140, 120))
+SUBT = text_img("Mobile top-ups & bill payments", F_SUBT, INK2)
 
 
 def chip(text):
-    return pill(text, F_CHIP, (60, 18, 50, 230), (255, 150, 196, 230), glow_col=(255, 90, 160, 90))
+    return pill(text, F_CHIP, PINK + (255,), (255, 255, 255, 255), glow_col=(233, 76, 140, 90))
 
 
 def subchip(text):
-    return pill(text, F_SMALL, (30, 10, 30, 220), (255, 190, 215, 200), pad_x=20, h=38)
+    return pill(text, F_SMALL, (255, 255, 255, 240), PURPLE + (255,), pad_x=20, h=38, text_col=PURPLE + (255,))
 
 
 CHIPS = [(chip("E-Reload"), 7.0, 11.8, 0), (chip("Pin-Reload"), 12.0, 15.8, 0), (chip("Internet"), 16.0, 18.8, 0),
@@ -406,16 +422,16 @@ CHIPS = [(chip("E-Reload"), 7.0, 11.8, 0), (chip("Pin-Reload"), 12.0, 15.8, 0), 
 
 
 def price_tag(small, big):
-    s_im = text_img(small, F_PRICE_S, (255, 230, 240, 255), shadow=False)
-    b_im = text_img(big, F_PRICE_B, HONEY + (255,), shadow=False)
+    s_im = text_img(small, F_PRICE_S, INK2, shadow=False)
+    b_im = text_img(big, F_PRICE_B, PINK_HI + (255,), shadow=False)
     w = max(s_im.width, b_im.width) + 40
     h = s_im.height + b_im.height - 30
     out = Image.new("RGBA", (w + 80, h + 80), (0, 0, 0, 0))
-    gl = Image.new("RGBA", out.size, (0, 0, 0, 0))
-    ImageDraw.Draw(gl).rounded_rectangle((40, 40, 40 + w, 40 + h), 34, fill=(255, 196, 61, 70))
+    gl = Image.new("RGBA", out.size, (233, 76, 140, 0))
+    ImageDraw.Draw(gl).rounded_rectangle((40, 40, 40 + w, 40 + h), 34, fill=(233, 76, 140, 60))
     out.alpha_composite(gl.filter(ImageFilter.GaussianBlur(20)))
     body = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(body).rounded_rectangle((0, 0, w - 1, h - 1), 30, fill=(40, 14, 36, 235), outline=HONEY + (255,), width=2)
+    ImageDraw.Draw(body).rounded_rectangle((0, 0, w - 1, h - 1), 30, fill=(255, 255, 255, 245), outline=PINK + (255,), width=3)
     out.alpha_composite(body, (40, 40))
     out.alpha_composite(s_im, (40 + (w - s_im.width) // 2, 40 - 8))
     out.alpha_composite(b_im, (40 + (w - b_im.width) // 2, 40 + s_im.height - 40))
@@ -431,37 +447,37 @@ def no_card(word):
     s = 2
     im = Image.new("RGBA", (w * s, h * s), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle((0, 0, w * s - 1, h * s - 1), 26 * s, fill=(50, 16, 44, 225), outline=(255, 150, 196, 220), width=2 * s)
+    d.rounded_rectangle((0, 0, w * s - 1, h * s - 1), 26 * s, fill=(255, 255, 255, 240), outline=PINK + (230,), width=2 * s)
     cx, cy, r = 56 * s, h * s / 2, 28 * s
     d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=PINK + (255,))
     k = 11 * s
     d.line((cx - k, cy - k, cx + k, cy + k), fill=WHITE, width=5 * s)
     d.line((cx - k, cy + k, cx + k, cy - k), fill=WHITE, width=5 * s)
     im = im.resize((w, h), Image.LANCZOS)
-    ImageDraw.Draw(im).text((104, h / 2), word, font=F_CARD, fill=WHITE, anchor="lm")
+    ImageDraw.Draw(im).text((104, h / 2), word, font=F_CARD, fill=INK, anchor="lm")
     out = Image.new("RGBA", (w + 60, h + 60), (0, 0, 0, 0))
-    gl = Image.new("RGBA", out.size, (0, 0, 0, 0))
-    ImageDraw.Draw(gl).rounded_rectangle((30, 30, 30 + w, 30 + h), 26, fill=(255, 90, 160, 70))
+    gl = Image.new("RGBA", out.size, (233, 76, 140, 0))
+    ImageDraw.Draw(gl).rounded_rectangle((30, 30, 30 + w, 30 + h), 26, fill=(233, 76, 140, 50))
     out.alpha_composite(gl.filter(ImageFilter.GaussianBlur(14)))
     out.alpha_composite(im, (30, 30))
     return out
 
 
 NO_CARDS = [no_card("No traveling"), no_card("No queues"), no_card("No cash")]
-SMARTPHONE = text_img("All you need is your smartphone", F_SUBT, (255, 225, 238, 255))
-SMARTPHONE2 = text_img("and a simple WhatsApp message.", F_SUBT, (255, 225, 238, 255))
+SMARTPHONE = text_img("All you need is your smartphone", F_SUBT, INK2)
+SMARTPHONE2 = text_img("and a simple WhatsApp message.", F_SUBT, INK2)
 
 PAY = ["DuitNow QR", "MAE", "Touch 'n Go eWallet", "Setel", "GrabPay", "ShopeePay", "Boost"]
-PAY_IMG = [pill(p, F_PILL, (255, 255, 255, 245), (255, 170, 205, 255), text_col=(40, 14, 36, 255),
+PAY_IMG = [pill(p, F_PILL, (255, 255, 255, 250), PURPLE + (255,), text_col=INK + (255,),
                 glow_col=(255, 120, 180, 110), h=60) for p in PAY]
 
 STEPS = ["Step 1 · WhatsApp us", "Step 2 · Confirm & pay", "Step 3 · We process it", "Step 4 · Receipt on WhatsApp"]
 STEP_T = [25.0, 26.2, 27.2, 28.1]
-STEP_IMG = [pill(s, F_CHIP, PINK + (240,), (255, 200, 225, 255), glow_col=(255, 90, 160, 120)) for s in STEPS]
+STEP_IMG = [pill(s, F_CHIP, PINK + (255,), (255, 255, 255, 255), glow_col=(233, 76, 140, 100)) for s in STEPS]
 
-HEAD = [text_img("Simple.", F_HEAD, WHITE), text_img("Convenient.", F_HEAD, WHITE), text_img("Hassle-free.", F_HEAD, PINK_HI)]
-CTA = pill("WhatsApp Us", F_CTA, PINK + (255,), (255, 210, 230, 255), pad_x=60, h=92, glow_col=(255, 90, 160, 170))
-CTA_SUB = text_img("Mobile top-ups & bill payments", F_SMALL, (255, 215, 232, 255), shadow=False)
+HEAD = [text_img("Simple.", F_HEAD, INK), text_img("Convenient.", F_HEAD, PURPLE), text_img("Hassle-free.", F_HEAD, PINK_HI)]
+CTA = pill("WhatsApp Us", F_CTA, PINK + (255,), (255, 255, 255, 255), pad_x=60, h=92, glow_col=(233, 76, 140, 150))
+CTA_SUB = text_img("Mobile top-ups & bill payments", F_SMALL, INK2, shadow=False)
 
 
 # ---------------------------------------------------------------- scenes
@@ -486,9 +502,9 @@ def scene_brand(c, t):
         return
     p = ease_out(prog(t, 4.0, 4.8))
     # light sweep behind the name
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    lay = Image.new("RGBA", (W, H), (255, 255, 255, 0))
     r = lerp(40, 330, p)
-    ImageDraw.Draw(lay).ellipse((W / 2 - r, 560 - r * 0.45, W / 2 + r, 560 + r * 0.45), fill=(255, 110, 170, int(110 * a)))
+    ImageDraw.Draw(lay).ellipse((W / 2 - r, 560 - r * 0.45, W / 2 + r, 560 + r * 0.45), fill=(255, 255, 255, int(200 * a)))
     c.alpha_composite(lay.filter(ImageFilter.GaussianBlur(60)))
     composite(c, with_alpha(scaled(BRAND, lerp(0.85, 1.0, p)), a * p), W / 2, 560)
     q = ease_back(prog(t, 4.6, 5.2))
@@ -592,7 +608,7 @@ def scene_pay(c, t):
             bob = 4 * math.sin(t * 1.8 + i)
             y = 400 + r * 115 + bob - 40 * q
             if hl and p >= 0.9:
-                g = Image.new("RGBA", (im.width, im.height), (0, 0, 0, 0))
+                g = Image.new("RGBA", (im.width, im.height), (255, 110, 175, 0))
                 ImageDraw.Draw(g).rounded_rectangle((28, 28, im.width - 28, im.height - 28), 30, fill=(255, 110, 175, 160))
                 composite(c, g.filter(ImageFilter.GaussianBlur(16)), cx, y)
             composite(c, with_alpha(im, clamp(p) * (1 - q)), cx, y)
@@ -657,8 +673,8 @@ def wa_phone(screen):
     return out
 
 
-WA_GLOW = Image.new("RGBA", (CW + 228, CH + 228), (0, 0, 0, 0))
-ImageDraw.Draw(WA_GLOW).rounded_rectangle((100, 100, CW + 128, CH + 128), 52, fill=(255, 90, 160, 90))
+WA_GLOW = Image.new("RGBA", (CW + 228, CH + 228), (190, 110, 220, 0))
+ImageDraw.Draw(WA_GLOW).rounded_rectangle((100, 100, CW + 128, CH + 128), 52, fill=(190, 110, 220, 110))
 WA_GLOW = WA_GLOW.filter(ImageFilter.GaussianBlur(46))
 
 
@@ -706,7 +722,7 @@ def frame(t):
     scene_chat(c, t - 10)
     scene_end(c, t - 12.6)
     if t < 0.5:
-        c = Image.blend(Image.new("RGBA", (W, H), (0, 0, 0, 255)), c, t / 0.5)
+        c = Image.blend(Image.new("RGBA", (W, H), (252, 232, 242, 255)), c, t / 0.5)
     return c.convert("RGB")
 
 
