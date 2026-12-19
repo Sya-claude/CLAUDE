@@ -10,7 +10,7 @@ from scipy.io import wavfile
 from scipy.signal import butter, sosfilt
 
 SR = 48000
-DUR = 33.0
+DUR = 43.0
 N = int(DUR * SR)
 rng = np.random.default_rng(7)
 
@@ -138,8 +138,8 @@ def music():
     nbars = int(np.ceil(DUR / BAR))
     for b in range(nbars):
         tb = b * BAR
-        ch = prog[b % 4] if b < 13 else C                     # resolve to C for the end card (29.7 s)
-        last = b >= 13
+        ch = prog[b % 4] if b < 17 else C                     # resolve to C for the end card (38.9 s)
+        last = b >= 17
         for m in ch:
             add(buf, pad_note(midi(m), BAR + 0.4), tb, 0.05)
         if b >= 1:                                            # arp enters with the tap
@@ -181,43 +181,56 @@ def msg():
 
 def sfx():
     buf = np.zeros(N)
-    up = [72, 74, 76, 79, 81, 84, 86, 88]
+    up = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96, 98, 100, 103]
 
-    def chimes(t0, n, gap):
+    def chimes(t0, n, gap, lvl=-27):
         for i in range(n):
-            add(buf, norm(bell(midi(up[i]), 0.6, 0.18), -27), t0 + i * gap)
+            add(buf, norm(bell(midi(up[i % len(up)]), 0.6, 0.18), lvl), t0 + i * gap)
+
+    def section(t0, n, label=True):
+        add(buf, whoosh(0.6), t0 - 0.3)
+        if label:
+            add(buf, pop() * db(-3), t0 - 0.2)
+        chimes(t0, n, min(0.07, 0.9 / n))
 
     add(buf, buzz(), 0.7); add(buf, buzz(), 1.5)                      # notifications
     add(buf, tick() * db(2), 1.1); add(buf, tick() * db(2), 1.9)      # hook lines
-    add(buf, whoosh(0.8, reverse=True), 3.4)                          # into brand
+    add(buf, whoosh(0.8, reverse=True), 3.4)
     add(buf, riser(0.9), 3.3)
     add(buf, ding(), 4.15)                                            # Bunbee.co
     add(buf, pop(), 4.65)                                             # Click & Pay
-    add(buf, whoosh(0.6), 6.9); add(buf, pop() * db(-3), 7.0)         # Mobile Top-up
-    chimes(7.3, 6, 0.13)
-    add(buf, soft_hit(midi(76)), 9.0)                                 # RM5
-    add(buf, whoosh(0.7, reverse=True), 11.2)
-    add(buf, pop() * db(-3), 12.0)                                    # Bill Payment
-    add(buf, pop(), 12.35); add(buf, pop(), 12.6)
-    add(buf, soft_hit(midi(79)), 13.6)                                # RM10
-    add(buf, whoosh(0.7, reverse=True), 15.3)
+    section(7.2, 11)                                                  # E-Reload
+    add(buf, soft_hit(midi(76)), 8.6)                                 # RM5
+    add(buf, whoosh(0.6, reverse=True), 11.4)
+    section(12.2, 14)                                                 # Pin-Reload
+    add(buf, whoosh(0.6, reverse=True), 15.4)
+    section(16.2, 5)                                                  # Internet
+    add(buf, whoosh(0.6, reverse=True), 18.4)
+    add(buf, soft_hit(midi(72)) * db(-3), 19.0)                       # Bill Payment
+    section(19.3, 9, label=False)
+    add(buf, soft_hit(midi(79)), 19.8)                                # RM10
+    for t0, n in ((21.1, 5), (22.7, 8), (24.4, 5)):                   # bill sub-tabs
+        add(buf, tick() * db(2), t0 - 0.15)
+        section(t0, n, label=False)
+    add(buf, whoosh(0.7, reverse=True), 25.4)
+    T = 10.0                                                          # rest is the earlier cut, shifted
     for i in range(3):                                                # No traveling / queues / cash
-        add(buf, whoosh(0.35) * db(-4), 16.15 + i * 0.5)
-        add(buf, norm(bell(midi(84 + i * 3), 0.5, 0.2), -20), 16.4 + i * 0.5)
-    add(buf, whoosh(0.7, reverse=True), 19.5)
-    add(buf, pop() * db(-3), 20.0)                                    # Pay your way
+        add(buf, whoosh(0.35) * db(-4), T + 16.15 + i * 0.5)
+        add(buf, norm(bell(midi(84 + i * 3), 0.5, 0.2), -20), T + 16.4 + i * 0.5)
+    add(buf, whoosh(0.7, reverse=True), T + 19.5)
+    add(buf, pop() * db(-3), T + 20.0)                                # Pay your way
     for i in range(7):
-        add(buf, tick() * db(1), 20.25 + i * 0.12)
-    add(buf, whoosh(0.9), 24.5)                                       # chat phone rises
+        add(buf, tick() * db(1), T + 20.25 + i * 0.12)
+    add(buf, whoosh(0.9), T + 24.5)                                   # chat phone rises
     for t0 in (25.25, 25.75, 26.3, 27.3, 28.2):                       # messages
-        add(buf, msg(), t0)
-    add(buf, norm(bell(midi(88), 0.8, 0.3) + bell(midi(91), 0.8, 0.3), -21), 28.4)   # receipt
-    add(buf, whoosh(0.8, reverse=True), 28.9)
+        add(buf, msg(), T + t0)
+    add(buf, norm(bell(midi(88), 0.8, 0.3) + bell(midi(91), 0.8, 0.3), -21), T + 28.4)
+    add(buf, whoosh(0.8, reverse=True), T + 28.9)
     for j, m in enumerate((72, 76, 79)):                              # Simple / Convenient / Hassle-free
-        add(buf, soft_hit(midi(m)), 29.7 + j * 0.45)
-    add(buf, ding(), 31.25)                                           # CTA
-    add(buf, tick() * db(4), 31.95)
-    add(buf, norm(bell(midi(88), 1.0, 0.35) + bell(midi(91), 1.0, 0.35), -19), 32.0)
+        add(buf, soft_hit(midi(m)), T + 29.7 + j * 0.45)
+    add(buf, ding(), T + 31.25)                                       # CTA
+    add(buf, tick() * db(4), T + 31.95)
+    add(buf, norm(bell(midi(88), 1.0, 0.35) + bell(midi(91), 1.0, 0.35), -19), T + 32.0)
     return buf
 
 

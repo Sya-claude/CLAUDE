@@ -33,3 +33,16 @@ Format: 9:16, 1080×1920, ~30s, muzik + SFX, −14 LUFS.
 | 8 | 0:29–0:33 | Logo + butang CTA | **"Simple. Convenient. Hassle-free."** + **"WhatsApp Us"** + no. WhatsApp / QR | Hit × 3, ding |
 
 Chat WhatsApp dilukis sebagai mockup ringkas (bubble hijau/putih), bukan skrin sebenar. Tiada nombor pelanggan.
+
+## C. Versi 2 (43s) — tambah bahagian servis dari rakaman app
+
+Ikut permintaan: logo dan kategori dari rakaman app (`assets/logos_app/`), tanpa skrin app.
+
+| Masa | Bahagian |
+|---|---|
+| 0:00–0:07 | Hook + jenama (sama) |
+| 0:07–0:12 | **E-Reload** · 11 telco + "Top-ups from RM5" |
+| 0:12–0:16 | **Pin-Reload** · 14 logo |
+| 0:16–0:19 | **Internet** · 5 telco |
+| 0:19–0:26 | **Bill Payment** · Electricity & Water (9) → Internet (5) → Postpaid Bills (8) → Assessment (5) + "Bill payments from RM10" |
+| 0:26–0:43 | No traveling/queues/cash → Pay your way → chat 4 langkah → CTA (sama, dianjak 10s) |

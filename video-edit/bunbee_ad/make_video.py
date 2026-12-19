@@ -1,7 +1,8 @@
 """Bunbee.co Click & Pay awareness ad (plan: ../BUNBEE_AWARENESS_PLAN.md).
 
 usage: python3 make_video.py <frames_out> [t1 t2 ...]
-Facts come only from the original Bunbee video transcript. No Bunbee logo file yet,
+Facts come from the original Bunbee video transcript; service sections and logos come
+from the app screen recording (assets/logos_app). No Bunbee logo file yet,
 so the name is set in type; payment methods are shown by name, not logo.
 """
 import math
@@ -18,7 +19,7 @@ os.makedirs(OUT, exist_ok=True)
 
 W, H = 720, 1280
 FPS = 24
-DUR = 33.0
+DUR = 43.0
 
 FD = "/usr/share/fonts/opentype/inter/"
 def F(name, size):
@@ -225,6 +226,17 @@ BILLS = [load_logo(os.path.join(EX, "tnb.png"), whiten=True), load_logo(os.path.
 BILLS = [b.resize((360, int(360 * b.height / b.width)), Image.LANCZOS) for b in BILLS]
 
 
+APP = os.path.join(ASSETS, "logos_app")
+
+
+def group(name):
+    fs = sorted(f for f in os.listdir(os.path.join(APP, name)) if f.endswith(".png"))
+    return [load_logo(os.path.join(APP, name, f), whiten=True) for f in fs]
+
+
+LOGOS = {g: group(g) for g in ["ereload", "pin", "internet", "bill_ew", "bill_net", "bill_post", "bill_assess"]}
+
+
 def panel(src, w, glow=1.0, k=0.0, blur=0.0, alpha=1.0, h=None):
     w = max(8, int(round(w)))
     h = h or max(8, int(round(w * src.height / src.width)))
@@ -382,7 +394,15 @@ def chip(text):
     return pill(text, F_CHIP, (60, 18, 50, 230), (255, 150, 196, 230), glow_col=(255, 90, 160, 90))
 
 
-CHIPS = [(chip("Mobile Top-up"), 7.0, 11.8), (chip("Bill Payment"), 12.0, 15.8), (chip("Pay your way"), 20.0, 24.8)]
+def subchip(text):
+    return pill(text, F_SMALL, (30, 10, 30, 220), (255, 190, 215, 200), pad_x=20, h=38)
+
+
+CHIPS = [(chip("E-Reload"), 7.0, 11.8, 0), (chip("Pin-Reload"), 12.0, 15.8, 0), (chip("Internet"), 16.0, 18.8, 0),
+         (chip("Bill Payment"), 19.0, 25.8, 0),
+         (subchip("Electricity & Water"), 19.2, 21.0, 1), (subchip("Internet"), 21.0, 22.6, 1),
+         (subchip("Postpaid Bills"), 22.6, 24.3, 1), (subchip("Assessment"), 24.3, 25.8, 1),
+         (chip("Pay your way"), 30.0, 34.8, 0)]
 
 
 def price_tag(small, big):
@@ -480,49 +500,53 @@ def scene_brand(c, t):
 
 
 def chips(c, t):
-    for im, a, b in CHIPS:
+    for im, a, b, row in CHIPS:
         p = inout(t, a, b, 0.35, 0.3)
         if p > 0:
-            composite(c, with_alpha(im, p), W / 2, 118 + 14 * (1 - p))
+            composite(c, with_alpha(im, p), W / 2, (118, 178)[row] + 14 * (1 - p))
 
 
-TELCO_POS = [(170, 400), (360, 380), (550, 400), (170, 590), (360, 570), (550, 590)]
+# (group, t_in, t_out, cols, panel width, row gap, top y)
+SECTIONS = [
+    ("ereload", 7.2, 11.9, 3, 150, 150, 300),
+    ("pin", 12.2, 15.9, 4, 128, 140, 300),
+    ("internet", 16.2, 18.9, 3, 165, 185, 360),
+    ("bill_ew", 19.3, 21.0, 3, 150, 160, 330),
+    ("bill_net", 21.1, 22.6, 3, 160, 180, 360),
+    ("bill_post", 22.7, 24.3, 3, 150, 160, 330),
+    ("bill_assess", 24.4, 25.9, 3, 160, 180, 360),
+]
 
 
-def scene_topup(c, t):
-    if not 7.0 <= t < 12.1:
-        return
-    for i, (x, y) in enumerate(TELCO_POS):
-        p = ease_out(prog(t, 7.3 + i * 0.13, 8.1 + i * 0.13))
-        q = ease_io(prog(t, 11.3 + i * 0.03, 11.9 + i * 0.03))
-        if p <= 0 or q >= 1:
+def scene_sections(c, t):
+    for name, a, b, cols, pw, dy, y0 in SECTIONS:
+        if not a - 0.05 <= t < b + 0.05:
             continue
-        bob = 6 * math.sin(t * 1.7 + i)
-        cx, cy = lerp(W / 2, x, p), lerp(560, y + bob, p)
-        cy -= 120 * q
-        k = (x - W / 2) / 380 * (1 - q)
-        composite(c, panel(TELCO[i], lerp(60, 170, p), glow=p, k=k, alpha=clamp(p * 1.4) * (1 - q)), cx, cy)
-    p = ease_back(prog(t, 9.0, 9.5))
-    q = ease_io(prog(t, 11.4, 11.9))
-    if p > 0 and q < 1:
-        composite(c, with_alpha(scaled(TAG_TOPUP, max(0.3, p)), clamp(p) * (1 - q)), W / 2, 850 + 40 * q)
+        logos = LOGOS[name]
+        n = len(logos)
+        gap = 22
+        for i, lg in enumerate(logos):
+            r, col = divmod(i, cols)
+            in_row = min(cols, n - r * cols)
+            x = W / 2 + (col - (in_row - 1) / 2) * (pw + gap)
+            y = y0 + r * dy
+            stagger = min(0.07, 0.9 / n)
+            p = ease_out(prog(t, a + i * stagger, a + 0.6 + i * stagger))
+            q = ease_io(prog(t, b - 0.5 + i * 0.01, b))
+            if p <= 0 or q >= 1:
+                continue
+            bob = 5 * math.sin(t * 1.7 + i)
+            cx, cy = lerp(W / 2, x, p), lerp(620, y + bob, p) - 90 * q
+            k = (x - W / 2) / 420 * (1 - q)
+            composite(c, panel(lg, lerp(50, pw, p), glow=p, k=k, alpha=clamp(p * 1.4) * (1 - q)), cx, cy)
 
 
-def scene_bill(c, t):
-    if not 12.0 <= t < 16.1:
-        return
-    for i, x in enumerate((205, 515)):
-        p = ease_out(prog(t, 12.3 + i * 0.25, 13.0 + i * 0.25))
-        q = ease_io(prog(t, 15.3 + i * 0.05, 15.9 + i * 0.05))
-        if p <= 0 or q >= 1:
-            continue
-        bob = 6 * math.sin(t * 1.6 + i * 2)
-        composite(c, panel(BILLS[i], lerp(80, 270, p), glow=p, k=(-0.35 if i == 0 else 0.35) * p,
-                           alpha=clamp(p * 1.4) * (1 - q)), lerp(W / 2, x, p), 470 + bob - 120 * q)
-    p = ease_back(prog(t, 13.6, 14.1))
-    q = ease_io(prog(t, 15.4, 15.9))
-    if p > 0 and q < 1:
-        composite(c, with_alpha(scaled(TAG_BILL, max(0.3, p)), clamp(p) * (1 - q)), W / 2, 760 + 40 * q)
+def scene_tags(c, t):
+    for im, a, b, y in ((TAG_TOPUP, 8.6, 11.9, 1000), (TAG_BILL, 19.8, 25.9, 1050)):
+        p = ease_back(prog(t, a, a + 0.5))
+        q = ease_io(prog(t, b - 0.5, b))
+        if p > 0 and q < 1:
+            composite(c, with_alpha(scaled(im, max(0.3, p)), clamp(p) * (1 - q)), W / 2, y + 40 * q)
 
 
 def scene_nos(c, t):
@@ -613,12 +637,12 @@ def frame(t):
     scene_hook(c, t)
     scene_brand(c, t)
     chips(c, t)
-    scene_topup(c, t)
-    scene_bill(c, t)
-    scene_nos(c, t)
-    scene_pay(c, t)
-    scene_chat(c, t)
-    scene_end(c, t)
+    scene_sections(c, t)
+    scene_tags(c, t)
+    scene_nos(c, t - 10)
+    scene_pay(c, t - 10)
+    scene_chat(c, t - 10)
+    scene_end(c, t - 10)
     if t < 0.5:
         c = Image.blend(Image.new("RGBA", (W, H), (0, 0, 0, 255)), c, t / 0.5)
     return c.convert("RGB")
