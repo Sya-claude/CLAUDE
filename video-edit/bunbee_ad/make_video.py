@@ -19,7 +19,7 @@ os.makedirs(OUT, exist_ok=True)
 
 W, H = 720, 1280
 FPS = 24
-DUR = 43.0
+DUR = 45.6
 
 FD = "/usr/share/fonts/opentype/inter/"
 def F(name, size):
@@ -598,17 +598,79 @@ def scene_pay(c, t):
             composite(c, with_alpha(im, clamp(p) * (1 - q)), cx, y)
 
 
+WA = os.path.join(ASSETS, "wa_chat")
+CW = 412                                   # chat screen width on the canvas
+CK = CW / 1280
+WA_HEAD = Image.open(os.path.join(WA, "chat_header.png")).convert("RGBA")
+WA_HEAD = WA_HEAD.resize((CW, round(WA_HEAD.height * CK)), Image.LANCZOS)
+WA_IN = Image.open(os.path.join(WA, "chat_input.png")).convert("RGBA")
+WA_IN = WA_IN.resize((CW, round(WA_IN.height * CK)), Image.LANCZOS)
+WA_DOC = Image.open(os.path.join(WA, "chat_doc.png")).convert("RGBA")
+WA_DOC = WA_DOC.resize((CW, round(WA_DOC.height * CK)), Image.LANCZOS)
+CH = 880
+VIEW = CH - WA_HEAD.height - WA_IN.height
+# scroll keyframes: (scene time, viewport top in recording pixels)
+SCROLL = [(25.3, 1250), (26.3, 1250), (27.2, 2100), (27.8, 2100), (28.7, 3500), (29.6, 3500), (30.5, 4994)]
+HILITE = [((180, 2252, 905, 2328), 26.4, 27.9),       # "Jumlah perlu dibayar: RM10"
+          ((50, 3990, 594, 5222), 28.8, 29.7)]        # sample receipt
+STEPS_T = [25.0, 26.3, 27.9, 29.7]
+CHAT_END = 31.9
+
+
+def scroll_y(t):
+    if t <= SCROLL[0][0]:
+        return SCROLL[0][1]
+    for (t0, y0), (t1, y1) in zip(SCROLL, SCROLL[1:]):
+        if t <= t1:
+            return lerp(y0, y1, ease_io(prog(t, t0, t1)))
+    return SCROLL[-1][1]
+
+
+def wa_screen(t):
+    sc = Image.new("RGBA", (CW, CH), (11, 20, 26, 255))
+    y = scroll_y(t)
+    top = int(round(y * CK))
+    sc.alpha_composite(WA_DOC.crop((0, top, CW, top + VIEW)), (0, WA_HEAD.height))
+    lay = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    for (x0, y0, x1, y1), a, b in HILITE:
+        p = inout(t, a, b, 0.3, 0.3)
+        if p > 0:
+            box = (x0 * CK - 4, (y0 - y) * CK + WA_HEAD.height - 4, x1 * CK + 4, (y1 - y) * CK + WA_HEAD.height + 4)
+            d.rounded_rectangle(box, 14, outline=PINK + (int(255 * p),), width=4)
+    sc.alpha_composite(lay.filter(ImageFilter.GaussianBlur(3)))
+    sc.alpha_composite(lay)
+    sc.alpha_composite(WA_HEAD, (0, 0))
+    sc.alpha_composite(WA_IN, (0, CH - WA_IN.height))
+    return sc
+
+
+def wa_phone(screen):
+    pw, ph = CW + 28, CH + 28
+    out = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+    d = ImageDraw.Draw(out)
+    d.rounded_rectangle((0, 0, pw - 1, ph - 1), 52, fill=(14, 12, 18, 255))
+    d.rounded_rectangle((1, 1, pw - 2, ph - 2), 51, outline=(200, 120, 160, 255), width=2)
+    sc = screen.copy()
+    sc.putalpha(rr_mask(sc.size, 40))
+    out.alpha_composite(sc, (14, 14))
+    return out
+
+
+WA_GLOW = Image.new("RGBA", (CW + 228, CH + 228), (0, 0, 0, 0))
+ImageDraw.Draw(WA_GLOW).rounded_rectangle((100, 100, CW + 128, CH + 128), 52, fill=(255, 90, 160, 90))
+WA_GLOW = WA_GLOW.filter(ImageFilter.GaussianBlur(46))
+
+
 def scene_chat(c, t):
-    a = inout(t, 24.9, 29.3, 0.45, 0.4)
+    a = inout(t, 24.9, CHAT_END, 0.45, 0.4)
     if a <= 0:
         return
-    s = 0.95
-    ph = phone_frame(chat_screen(t))
-    y = lerp(1300, 730, ease_out(prog(t, 24.9, 25.5)))
-    composite(c, with_alpha(scaled(PHONE_GLOW, s), a * 0.8), W / 2, y)
-    composite(c, with_alpha(scaled(ph, s), a), W / 2, y)
-    for i, t0 in enumerate(STEP_T):
-        nxt = STEP_T[i + 1] if i + 1 < len(STEP_T) else 29.3
+    y = lerp(1500, 735, ease_out(prog(t, 24.9, 25.5)))
+    composite(c, with_alpha(WA_GLOW, a * 0.8), W / 2, y)
+    composite(c, with_alpha(wa_phone(wa_screen(t)), a), W / 2, y)
+    for i, t0 in enumerate(STEPS_T):
+        nxt = STEPS_T[i + 1] if i + 1 < len(STEPS_T) else CHAT_END
         p = inout(t, t0, nxt, 0.3, 0.2)
         if p > 0:
             composite(c, with_alpha(STEP_IMG[i], a * p), W / 2, 200 + 14 * (1 - p))
@@ -642,7 +704,7 @@ def frame(t):
     scene_nos(c, t - 10)
     scene_pay(c, t - 10)
     scene_chat(c, t - 10)
-    scene_end(c, t - 10)
+    scene_end(c, t - 12.6)
     if t < 0.5:
         c = Image.blend(Image.new("RGBA", (W, H), (0, 0, 0, 255)), c, t / 0.5)
     return c.convert("RGB")

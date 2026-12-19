@@ -10,7 +10,7 @@ from scipy.io import wavfile
 from scipy.signal import butter, sosfilt
 
 SR = 48000
-DUR = 43.0
+DUR = 45.6
 N = int(DUR * SR)
 rng = np.random.default_rng(7)
 
@@ -138,8 +138,8 @@ def music():
     nbars = int(np.ceil(DUR / BAR))
     for b in range(nbars):
         tb = b * BAR
-        ch = prog[b % 4] if b < 17 else C                     # resolve to C for the end card (38.9 s)
-        last = b >= 17
+        ch = prog[b % 4] if b < 18 else C                     # resolve to C for the end card (41.1 s)
+        last = b >= 18
         for m in ch:
             add(buf, pad_note(midi(m), BAR + 0.4), tb, 0.05)
         if b >= 1:                                            # arp enters with the tap
@@ -222,15 +222,21 @@ def sfx():
     for i in range(7):
         add(buf, tick() * db(1), T + 20.25 + i * 0.12)
     add(buf, whoosh(0.9), T + 24.5)                                   # chat phone rises
-    for t0 in (25.25, 25.75, 26.3, 27.3, 28.2):                       # messages
-        add(buf, msg(), T + t0)
-    add(buf, norm(bell(midi(88), 0.8, 0.3) + bell(midi(91), 0.8, 0.3), -21), T + 28.4)
-    add(buf, whoosh(0.8, reverse=True), T + 28.9)
+    add(buf, msg(), T + 25.3)
+    for t0 in (26.3, 27.8, 29.6):                                     # chat scrolls
+        add(buf, whoosh(0.7) * db(-5), T + t0)
+    for t0 in (25.0, 26.3, 27.9, 29.7):                               # step labels
+        add(buf, pop() * db(-4), T + t0)
+    add(buf, tick() * db(2), T + 26.4)                                # RM10 highlight
+    add(buf, norm(bell(midi(88), 0.8, 0.3) + bell(midi(91), 0.8, 0.3), -21), T + 28.8)   # sample receipt
+    add(buf, msg(), T + 30.6)                                         # "Siap! Transaksi berjaya"
+    add(buf, whoosh(0.8, reverse=True), T + 31.5)
+    E = T + 2.6                                                       # end card starts 2.6 s later than before
     for j, m in enumerate((72, 76, 79)):                              # Simple / Convenient / Hassle-free
-        add(buf, soft_hit(midi(m)), T + 29.7 + j * 0.45)
-    add(buf, ding(), T + 31.25)                                       # CTA
-    add(buf, tick() * db(4), T + 31.95)
-    add(buf, norm(bell(midi(88), 1.0, 0.35) + bell(midi(91), 1.0, 0.35), -19), T + 32.0)
+        add(buf, soft_hit(midi(m)), E + 29.7 + j * 0.45)
+    add(buf, ding(), E + 31.25)                                       # CTA
+    add(buf, tick() * db(4), E + 31.95)
+    add(buf, norm(bell(midi(88), 1.0, 0.35) + bell(midi(91), 1.0, 0.35), -19), E + 32.0)
     return buf
 
 
