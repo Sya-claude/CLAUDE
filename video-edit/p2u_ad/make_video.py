@@ -159,8 +159,8 @@ def to_screen(im):
     return s
 
 
-SCR = {n: load_key(n) for n in ["42.0", "17.0", "29.0", "33.5", "39.0", "45.0", "47.0", "49.0", "53.0",
-                                 "62.5", "66.5", "67.5"]}
+SCR = {n: load_key(n) for n in ["42.0", "17.0", "29.0", "33.5", "39.0", "45.0", "49.0", "53.0",
+                                 "47.6", "62.5", "66.5", "67.5"]}
 PIN = [to_screen(Image.open(os.path.join(PIN_DIR, f)).convert("RGB"))
        for f in sorted(os.listdir(PIN_DIR)) if f.endswith(".png")]
 
@@ -173,9 +173,9 @@ SCHEDULE = [
     (14.6, "PIN", None, 0),
     (16.0, "39.0", "slide", 0.35),
     (18.0, "45.0", "fade", 0.4),
-    (20.4, "47.0", "slide", 0.3),
-    (21.8, "49.0", "slide", 0.3),
-    (23.4, "53.0", "slide", 0.3),
+    (20.2, "47.6", "slide", 0.3),
+    (22.0, "49.0", "slide", 0.3),
+    (23.5, "53.0", "slide", 0.3),
     (25.0, "62.5", "fade", 0.4),
     (26.6, "66.5", "fade", 0.25),
     (27.6, "67.5", "slide", 0.35),
@@ -261,6 +261,8 @@ GROUPS = {
     "internet": ("39.0", grid_boxes(COLS, [(575, 887), (948, 1260)], 5)),
     # Bill Payment, Electricity & Water rows 2-4 (9)
     "bill": ("45.0", grid_boxes([(32, 401), (453, 822), (872, 1242)], [(795, 1145), (1187, 1538), (1580, 1930)], 9)),
+    # Bill Payment, Internet: TM, maxis, yes, astro, unifi
+    "billnet": ("47.6", grid_boxes([(32, 400), (452, 821), (873, 1241)], [(527, 876), (919, 1268)], 5)),
     # Confirmation total row
     "total": ("67.5", [(40, 1050, 1240, 1200)]),
 }
@@ -328,10 +330,10 @@ CHIPS = [
     ("Pin-Reload", 12.0, 15.9, 0),
     ("Internet", 16.0, 17.9, 0),
     ("Bill Payment", 18.0, 29.9, 0),
-    ("Electricity & Water", 18.3, 20.4, 1),
-    ("Internet", 20.4, 21.8, 1),
-    ("Postpaid Bills", 21.8, 23.4, 1),
-    ("Assessment", 23.4, 25.0, 1),
+    ("Electricity & Water", 18.3, 20.2, 1),
+    ("Internet", 20.2, 22.0, 1),
+    ("Postpaid Bills", 22.0, 23.5, 1),
+    ("Assessment", 23.5, 25.0, 1),
 ]
 CHIP_IMG = [chip_img(c[0], F_CHIP if c[3] == 0 else F_SUB, c[3] == 0) for c in CHIPS]
 CHIP_Y = [72, 124]
@@ -382,7 +384,8 @@ MOVES = [
     (9.4, 9.9, HOME, DIM), (11.3, 11.9, DIM, HOME),
     (12.3, 12.9, HOME, DOWN), (14.0, 14.6, DOWN, HOME),
     (16.15, 16.6, HOME, DIM), (17.3, 17.9, DIM, HOME),
-    (18.35, 18.9, HOME, DOWN), (19.7, 20.3, DOWN, HOME),
+    (18.35, 18.9, HOME, DOWN), (19.6, 20.15, DOWN, HOME),
+    (20.45, 20.9, HOME, DIM), (21.35, 21.9, DIM, HOME),
     (27.8, 28.3, HOME, DIM), (28.9, 29.3, DIM, HOME),
     (30.0, 31.0, HOME, END),
 ]
@@ -467,17 +470,22 @@ def group_items(t, ph):
             x, y = NET_POS[i]
             fly("internet", i, 16.2 + i * 0.07, 0.7, 17.3 + i * 0.03, 0.55,
                 dict(x=x, y=y + 5 * math.sin(t * 1.8 + i), w=165, k=(x - W / 2) / 300, z=0, depth=1))
-    if 18.3 < t < 20.4:
+    if 18.3 < t < 20.2:
         for i in range(9):
-            fly("bill", i, 18.4 + i * 0.06, 0.8, 19.7 + i * 0.03, 0.55, wall_target(i, 3, 170, 330, 190, 190, 178, t))
+            fly("bill", i, 18.4 + i * 0.06, 0.8, 19.6 + i * 0.03, 0.5, wall_target(i, 3, 170, 330, 190, 190, 178, t))
+    if 20.4 < t < 22.0:
+        for i in range(5):
+            x, y = NET_POS[i]
+            fly("billnet", i, 20.5 + i * 0.06, 0.6, 21.35 + i * 0.03, 0.5,
+                dict(x=x, y=y + 5 * math.sin(t * 1.8 + i), w=175, k=(x - W / 2) / 300, z=0, depth=1))
     if 27.8 < t < 29.5:
         fly("total", 0, 27.9, 0.6, 28.9, 0.45, dict(x=W / 2, y=400, w=620, k=0, z=0, depth=1))
     return items
 
 
 # taps: (time, screen x, screen y) in recording pixels, drawn on the phone
-TAPS = [(1.6, 411, 1590), (11.7, 414, 393), (15.7, 693, 393), (20.1, 580, 393), (21.5, 885, 393),
-        (23.1, 1190, 393), (25.6, 789, 1089), (29.35, 640, 2655)]
+TAPS = [(1.6, 411, 1590), (11.7, 414, 393), (15.7, 693, 393), (19.9, 580, 393), (21.7, 885, 393),
+        (23.2, 1190, 393), (25.6, 789, 1089), (29.35, 640, 2655)]
 
 
 # ---------------------------------------------------------------- frame

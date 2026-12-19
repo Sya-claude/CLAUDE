@@ -195,9 +195,12 @@ def sfx():
     add(buf, whoosh(0.6, reverse=True) * db(-3), 16.8)
     add(buf, whoosh(0.9), 17.7); add(buf, soft_hit(midi(72)) * db(-3), 18.0)   # Bill Payment
     chimes(18.4, 9, 0.06)
-    add(buf, whoosh(0.7, reverse=True), 19.2)
-    for tt0 in (20.1, 21.5, 23.1):                                   # tab changes
+    add(buf, whoosh(0.7, reverse=True), 19.1)
+    for tt0 in (19.9, 21.7, 23.2):                                   # tab changes
         tap(tt0); swish(tt0 + 0.3)
+    for i in range(5):                                               # bill Internet logos
+        add(buf, pop() * db(-4), 20.5 + i * 0.06)
+    add(buf, whoosh(0.6, reverse=True) * db(-3), 20.95)
     add(buf, whoosh(0.8) * db(-3), 24.8)                             # Air Pahang form
     tap(25.6)
     add(buf, tick() * db(-2), 26.25); add(buf, tick() * db(-2), 26.42)   # typing 1, 0
