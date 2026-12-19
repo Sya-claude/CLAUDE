@@ -716,7 +716,7 @@ def frame(t):
     scene_brand(c, t)
     chips(c, t)
     scene_sections(c, t)
-    scene_tags(c, t)
+    # scene_tags(c, t)  # price tags removed per user request
     scene_nos(c, t - 10)
     scene_pay(c, t - 10)
     scene_chat(c, t - 10)

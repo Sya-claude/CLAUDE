@@ -200,7 +200,7 @@ def sfx():
     add(buf, ding(), 4.15)                                            # Bunbee.co
     add(buf, pop(), 4.65)                                             # Click & Pay
     section(7.2, 11)                                                  # E-Reload
-    add(buf, soft_hit(midi(76)), 8.6)                                 # RM5
+    # RM5 tag removed
     add(buf, whoosh(0.6, reverse=True), 11.4)
     section(12.2, 14)                                                 # Pin-Reload
     add(buf, whoosh(0.6, reverse=True), 15.4)
@@ -208,7 +208,7 @@ def sfx():
     add(buf, whoosh(0.6, reverse=True), 18.4)
     add(buf, soft_hit(midi(72)) * db(-3), 19.0)                       # Bill Payment
     section(19.3, 9, label=False)
-    add(buf, soft_hit(midi(79)), 19.8)                                # RM10
+    # RM10 tag removed
     for t0, n in ((21.1, 5), (22.7, 8), (24.4, 5)):                   # bill sub-tabs
         add(buf, tick() * db(2), t0 - 0.15)
         section(t0, n, label=False)
